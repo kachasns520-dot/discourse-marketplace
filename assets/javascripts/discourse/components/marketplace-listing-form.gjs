@@ -2,18 +2,17 @@ import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { Textarea } from "@ember/component";
 import { concat, fn } from "@ember/helper";
+import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { getOwner } from "@ember/owner";
-import { on } from "@ember/modifier";
 import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
 import { getUploadMarkdown } from "discourse/lib/uploads";
 import UppyUpload from "discourse/lib/uppy/uppy-upload";
-import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
-import MarketplaceNav from "./marketplace-nav";
+import MarketplaceNav from "./marketplace-nav.gjs";
 
 function isoToDatetimeLocal(iso) {
   if (!iso) {
@@ -41,15 +40,20 @@ export default class MarketplaceListingForm extends Component {
   @tracked title = this.args.listing?.title ?? "";
   @tracked raw = this.args.listing?.raw ?? "";
   @tracked categoryId = this.args.listing?.category_id ?? "";
-  @tracked price = this.args.listing?.price_cents
+  @tracked
+  price = this.args.listing?.price_cents
     ? (this.args.listing.price_cents / 100).toFixed(2)
     : "";
-  @tracked currency =
+  @tracked
+  currency =
     this.args.listing?.currency ??
     this.siteSettings.marketplace_allowed_currencies.split("|")[0];
   @tracked inventoryMode = this.args.listing?.inventory_mode ?? "single";
   @tracked stockQuantity = this.args.listing?.stock_quantity ?? "";
   @tracked expiresAt = isoToDatetimeLocal(this.args.listing?.expires_at);
+  @tracked customFields = { ...this.initialCustomFields };
+  @tracked saving = false;
+  @tracked errorMessage = null;
   initialCategoryId = this.args.listing?.category_id ?? "";
   initialCustomFields = Object.fromEntries(
     (this.args.listing?.custom_fields ?? []).map((field) => [
@@ -57,9 +61,6 @@ export default class MarketplaceListingForm extends Component {
       field.type === "boolean" ? field.value === "true" : field.value,
     ])
   );
-  @tracked customFields = { ...this.initialCustomFields };
-  @tracked saving = false;
-  @tracked errorMessage = null;
 
   uppyUpload = new UppyUpload(getOwner(this), {
     id: "marketplace-listing-upload",
@@ -252,10 +253,10 @@ export default class MarketplaceListingForm extends Component {
             "marketplace.form.description_label"
           }}</label>
         <Textarea
-          id="marketplace-listing-description"
-          @value={{this.raw}}
-          rows="8"
           class="marketplace-listing-form__description"
+          id="marketplace-listing-description"
+          rows="8"
+          @value={{this.raw}}
           {{on "input" this.updateRaw}}
         />
       </div>
@@ -264,18 +265,18 @@ export default class MarketplaceListingForm extends Component {
         class="marketplace-listing-form__field marketplace-listing-form__upload"
       >
         <input
-          {{didInsert this.uppyUpload.setup}}
-          type="file"
           class="marketplace-listing-form__upload-input hidden-upload-field"
           disabled={{this.uploading}}
+          type="file"
+          {{didInsert this.uppyUpload.setup}}
         />
         <DButton
           class="btn-default marketplace-listing-form__upload-button"
-          @label={{this.uploadButtonLabel}}
-          @icon="upload"
           @action={{this.pickUpload}}
           @disabled={{this.uploading}}
+          @icon="upload"
           @isLoading={{this.uploading}}
+          @label={{this.uploadButtonLabel}}
         />
         {{#if this.uploading}}
           <span class="marketplace-listing-form__upload-progress" role="status">
@@ -289,8 +290,8 @@ export default class MarketplaceListingForm extends Component {
             "marketplace.form.category_label"
           }}</label>
         <select
-          id="marketplace-listing-category"
           class="marketplace-listing-form__category"
+          id="marketplace-listing-category"
           {{on "change" this.updateCategoryId}}
         >
           <option value="">{{i18n
@@ -298,8 +299,8 @@ export default class MarketplaceListingForm extends Component {
             }}</option>
           {{#each @categories as |category|}}
             <option
-              value={{category.id}}
               selected={{eq category.id this.categoryId}}
+              value={{category.id}}
             >{{category.name}}</option>
           {{/each}}
         </select>
@@ -317,15 +318,15 @@ export default class MarketplaceListingForm extends Component {
                 {{#if (eq field.type "boolean")}}
                   <label class="marketplace-listing-form__boolean-label">
                     <input
-                      type="checkbox"
                       checked={{field.value}}
+                      type="checkbox"
                       {{on "change" (fn this.updateCustomField field)}}
                     />
                     <span>
                       {{field.label}}
                       {{#if field.required}}<span
-                          class="marketplace-listing-form__required"
                           aria-hidden="true"
+                          class="marketplace-listing-form__required"
                         >*</span>{{/if}}
                     </span>
                   </label>
@@ -333,19 +334,19 @@ export default class MarketplaceListingForm extends Component {
                   <label for={{concat "marketplace-field-" field.key}}>
                     {{field.label}}
                     {{#if field.required}}<span
-                        class="marketplace-listing-form__required"
                         aria-hidden="true"
+                        class="marketplace-listing-form__required"
                       >*</span>{{/if}}
                   </label>
 
                   {{#if (eq field.type "textarea")}}
                     <Textarea
                       id={{concat "marketplace-field-" field.key}}
-                      @value={{field.value}}
-                      rows="4"
                       maxlength="5000"
                       placeholder={{field.placeholder}}
                       required={{field.required}}
+                      rows="4"
+                      @value={{field.value}}
                       {{on "input" (fn this.updateCustomField field)}}
                     />
                   {{else if (eq field.type "select")}}
@@ -359,20 +360,20 @@ export default class MarketplaceListingForm extends Component {
                         }}</option>
                       {{#each field.choices as |choice|}}
                         <option
-                          value={{choice.value}}
                           selected={{eq choice.value field.value}}
+                          value={{choice.value}}
                         >{{choice.label}}</option>
                       {{/each}}
                     </select>
                   {{else}}
                     <input
                       id={{concat "marketplace-field-" field.key}}
-                      type={{if (eq field.type "integer") "number" "text"}}
-                      step={{if (eq field.type "integer") "1"}}
                       maxlength={{if (eq field.type "text") "255"}}
-                      value={{field.value}}
                       placeholder={{field.placeholder}}
                       required={{field.required}}
+                      step={{if (eq field.type "integer") "1"}}
+                      type={{if (eq field.type "integer") "number" "text"}}
+                      value={{field.value}}
                       {{on "input" (fn this.updateCustomField field)}}
                     />
                   {{/if}}
@@ -398,9 +399,9 @@ export default class MarketplaceListingForm extends Component {
             }}</label>
           <input
             id="marketplace-listing-price"
-            type="number"
             min="0"
             step="0.01"
+            type="number"
             value={{this.price}}
             {{on "input" this.updatePrice}}
           />
@@ -418,8 +419,8 @@ export default class MarketplaceListingForm extends Component {
           >
             {{#each this.currencies as |currencyCode|}}
               <option
-                value={{currencyCode}}
                 selected={{eq currencyCode this.currency}}
+                value={{currencyCode}}
               >{{currencyCode}}</option>
             {{/each}}
           </select>
@@ -431,19 +432,19 @@ export default class MarketplaceListingForm extends Component {
             "marketplace.form.inventory_mode_label"
           }}</label>
         <select
-          id="marketplace-listing-inventory-mode"
           class="marketplace-listing-form__inventory-mode"
+          id="marketplace-listing-inventory-mode"
           {{on "change" this.updateInventoryMode}}
         >
-          <option value="single" selected={{eq this.inventoryMode "single"}}>
+          <option selected={{eq this.inventoryMode "single"}} value="single">
             {{i18n "marketplace.form.inventory_mode_single"}}
           </option>
-          <option value="finite" selected={{eq this.inventoryMode "finite"}}>
+          <option selected={{eq this.inventoryMode "finite"}} value="finite">
             {{i18n "marketplace.form.inventory_mode_finite"}}
           </option>
           <option
-            value="unlimited"
             selected={{eq this.inventoryMode "unlimited"}}
+            value="unlimited"
           >
             {{i18n "marketplace.form.inventory_mode_unlimited"}}
           </option>
@@ -459,9 +460,9 @@ export default class MarketplaceListingForm extends Component {
             }}</label>
           <input
             id="marketplace-listing-stock"
-            type="number"
             min="1"
             step="1"
+            type="number"
             value={{this.stockQuantity}}
             {{on "input" this.updateStockQuantity}}
           />
@@ -488,10 +489,10 @@ export default class MarketplaceListingForm extends Component {
       <div class="marketplace-listing-form__actions">
         <DButton
           class="btn-primary"
-          @type="submit"
-          @label={{this.submitButtonLabel}}
           @disabled={{this.saving}}
           @isLoading={{this.saving}}
+          @label={{this.submitButtonLabel}}
+          @type="submit"
         />
       </div>
     </form>

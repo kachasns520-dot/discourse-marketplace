@@ -5,33 +5,41 @@ import { action } from "@ember/object";
 import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import { LinkTo } from "@ember/routing";
 import { service } from "@ember/service";
-import { htmlSafe } from "@ember/template";
+import { trustHTML } from "@ember/template";
 import PluginOutlet from "discourse/components/plugin-outlet";
 import lazyHash from "discourse/helpers/lazy-hash";
 import { ajax } from "discourse/lib/ajax";
 import lightbox from "discourse/lib/lightbox";
-import { and, eq, not } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
+import { formatPrice } from "../lib/marketplace-format.js";
 
 export default class MarketplaceListingDetail extends Component {
   @service currentUser;
   @service composer;
 
-  @tracked listing = this.args.listing;
-  @tracked transactions = this.args.transactions || [];
-  @tracked transactionsPagination = this.args.transactionsPagination;
-  @tracked selectedTransactionId = this.args.selectedTransactionId;
+  @tracked listing;
+  @tracked transactions;
+  @tracked transactionsPagination;
+  @tracked selectedTransactionId;
   @tracked busy = false;
   @tracked errorMessage = null;
+
+  constructor(owner, args) {
+    super(owner, args);
+    this.listing = args.listing;
+    this.transactions = args.transactions || [];
+    this.transactionsPagination = args.transactionsPagination;
+    this.selectedTransactionId = args.selectedTransactionId;
+  }
 
   get isSeller() {
     return this.currentUser?.id === this.listing.seller.id;
   }
 
   get formattedPrice() {
-    return `${(this.listing.price_cents / 100).toFixed(2)} ${this.listing.currency}`;
+    return formatPrice(this.listing.price_cents, this.listing.currency);
   }
 
   get canBuy() {
@@ -135,7 +143,7 @@ export default class MarketplaceListingDetail extends Component {
     return this.isParticipant && this.transaction.status === "pending";
   }
 
-  async runAction(fn) {
+  async runAction(callback) {
     if (this.busy) {
       return;
     }
@@ -143,7 +151,7 @@ export default class MarketplaceListingDetail extends Component {
     this.busy = true;
     this.errorMessage = null;
     try {
-      await fn();
+      await callback();
     } catch (error) {
       this.errorMessage =
         error.jqXHR?.responseJSON?.errors?.join(", ") ||
@@ -283,8 +291,8 @@ export default class MarketplaceListingDetail extends Component {
   <template>
     <main class="marketplace-listing-detail marketplace-page">
       <LinkTo
-        @route="marketplace.index"
         class="marketplace-listing-detail__back"
+        @route="marketplace.index"
       >
         {{dIcon "arrow-left"}}
         {{i18n "marketplace.listing.back_to_marketplace"}}
@@ -297,13 +305,13 @@ export default class MarketplaceListingDetail extends Component {
         >
           {{#if this.listing.thumbnail_url}}
             <a
-              href={{this.listing.thumbnail_url}}
               class="lightbox marketplace-listing-detail__hero-link"
+              href={{this.listing.thumbnail_url}}
             >
               <img
-                src={{this.listing.thumbnail_url}}
                 alt={{this.listing.title}}
                 class="marketplace-listing-detail__hero-image"
+                src={{this.listing.thumbnail_url}}
               />
             </a>
           {{/if}}
@@ -332,7 +340,7 @@ export default class MarketplaceListingDetail extends Component {
               <h2 class="marketplace-listing-detail__description-heading">
                 {{i18n "marketplace.listing.description_heading"}}
               </h2>
-              <div class="marketplace-listing-detail__body">{{htmlSafe
+              <div class="marketplace-listing-detail__body">{{trustHTML
                   this.listing.cooked
                 }}</div>
             </section>
@@ -376,27 +384,27 @@ export default class MarketplaceListingDetail extends Component {
             {{#if this.isSeller}}
               <div class="marketplace-listing-detail__seller-actions">
                 <LinkTo
-                  @route="marketplace.listing.edit"
-                  @model={{this.listing.id}}
                   class="btn marketplace-listing-detail__edit"
+                  @model={{this.listing.id}}
+                  @route="marketplace.listing.edit"
                 >
                   {{i18n "marketplace.listing.edit_button"}}
                 </LinkTo>
                 {{#if (eq this.listing.status "draft")}}
                   <DButton
                     class="btn-primary"
-                    @label="marketplace.listing.publish_button"
                     @action={{this.publish}}
                     @disabled={{this.busy}}
                     @isLoading={{this.busy}}
+                    @label="marketplace.listing.publish_button"
                   />
                 {{/if}}
                 {{#if (eq this.listing.status "active")}}
                   <DButton
-                    @label="marketplace.listing.archive_button"
                     @action={{this.archive}}
                     @disabled={{this.busy}}
                     @isLoading={{this.busy}}
+                    @label="marketplace.listing.archive_button"
                   />
                 {{/if}}
               </div>
@@ -404,19 +412,19 @@ export default class MarketplaceListingDetail extends Component {
               {{#if this.canMessageSeller}}
                 <DButton
                   class="marketplace-listing-detail__message-seller"
-                  @label="marketplace.listing.message_seller_button"
                   @action={{this.messageSeller}}
                   @disabled={{this.busy}}
+                  @label="marketplace.listing.message_seller_button"
                 />
               {{/if}}
 
               {{#if this.canBuy}}
                 <DButton
                   class="btn-primary"
-                  @label="marketplace.listing.buy_button"
                   @action={{this.buy}}
                   @disabled={{this.busy}}
                   @isLoading={{this.busy}}
+                  @label="marketplace.listing.buy_button"
                 />
               {{/if}}
             {{/if}}
@@ -451,29 +459,29 @@ export default class MarketplaceListingDetail extends Component {
                     }}
                       <DButton
                         class="btn-primary marketplace-transaction__confirm"
-                        @label="marketplace.transaction.confirm_button"
                         @action={{fn this.confirm transaction}}
                         @disabled={{this.busy}}
                         @isLoading={{this.busy}}
+                        @label="marketplace.transaction.confirm_button"
                       />
                     {{/if}}
 
                     {{#if (eq transaction.status "pending")}}
                       <DButton
                         class="marketplace-transaction__cancel"
-                        @label="marketplace.transaction.cancel_button"
                         @action={{fn this.cancelTransaction transaction}}
                         @disabled={{this.busy}}
+                        @label="marketplace.transaction.cancel_button"
                       />
                     {{/if}}
 
                     <PluginOutlet
+                      @defaultGlimmer={{true}}
                       @name="marketplace-transaction-after-actions"
                       @outletArgs={{lazyHash
                         listing=this.listing
                         transaction=transaction
                       }}
-                      @defaultGlimmer={{true}}
                     />
                   </article>
                 {{/each}}
@@ -499,12 +507,12 @@ export default class MarketplaceListingDetail extends Component {
                       }}</p>
 
                     <PluginOutlet
+                      @defaultGlimmer={{true}}
                       @name="marketplace-transaction-after-actions"
                       @outletArgs={{lazyHash
                         listing=this.listing
                         transaction=transaction
                       }}
-                      @defaultGlimmer={{true}}
                     />
                   </article>
                 {{/each}}
@@ -513,10 +521,10 @@ export default class MarketplaceListingDetail extends Component {
               {{#if this.hasMoreTransactions}}
                 <DButton
                   class="marketplace-transactions__load-more"
-                  @label="marketplace.transaction.load_more"
                   @action={{this.loadMoreTransactions}}
                   @disabled={{this.busy}}
                   @isLoading={{this.busy}}
+                  @label="marketplace.transaction.load_more"
                 />
               {{/if}}
             </section>
@@ -534,28 +542,28 @@ export default class MarketplaceListingDetail extends Component {
               {{#if this.canConfirm}}
                 <DButton
                   class="btn-primary"
-                  @label="marketplace.transaction.confirm_button"
                   @action={{fn this.confirm this.transaction}}
                   @disabled={{this.busy}}
                   @isLoading={{this.busy}}
+                  @label="marketplace.transaction.confirm_button"
                 />
               {{/if}}
 
               {{#if this.canCancel}}
                 <DButton
-                  @label="marketplace.transaction.cancel_button"
                   @action={{fn this.cancelTransaction this.transaction}}
                   @disabled={{this.busy}}
+                  @label="marketplace.transaction.cancel_button"
                 />
               {{/if}}
 
               <PluginOutlet
+                @defaultGlimmer={{true}}
                 @name="marketplace-transaction-after-actions"
                 @outletArgs={{lazyHash
                   listing=this.listing
                   transaction=this.transaction
                 }}
-                @defaultGlimmer={{true}}
               />
             </div>
           {{/if}}

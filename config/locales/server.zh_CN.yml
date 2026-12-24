@@ -1,0 +1,27 @@
+zh_CN:
+  site_settings:
+    marketplace_enabled: "启用交易市场插件"
+    marketplace_min_trust_level: "发布商品所需的最低信任等级"
+    marketplace_allowed_currencies: "卖家可使用的货币代码（ISO 4217）"
+    marketplace_offer_expiry_hours: "出价或还价的过期小时数"
+  marketplace:
+    errors:
+      category_disabled: "已停用，不能用于发布商品"
+      category_in_use: "这个分类还有商品在用，不能删除。可以改成停用，或先把这些商品移到别的分类。"
+      stock_exceeded: "不能小于已锁定或已售出的数量"
+      inventory_mode_locked: "商品有过交易记录后不能再改出售方式"
+      too_many_category_fields: "一个分类最多只能有 30 个商品字段"
+      field_key_immutable: "字段创建后不能再改字段键"
+      field_type_immutable: "已有商品使用该字段后不能再改字段类型"
+      used_select_choice_removed: "不能删除已有商品在用的选项"
+      field_wrong_category: "不属于该商品所在的分类"
+      malformed_fields: "必须是只包含字段键和标量值的对象"
+      unknown_fields: "包含未知、已停用或跨分类的字段"
+      required_field: "%{label} 为必填"
+      invalid_boolean: "%{label} 只能是 true 或 false"
+      invalid_integer: "%{label} 必须是整数"
+      invalid_select: "%{label} 不是有效选项"
+      field_too_long: "%{label} 不能超过 %{count} 个字符"
+      field_html_not_allowed: "%{label} 不能包含 HTML"
+      html_not_allowed: "不能包含 HTML"
+      rate_limited: "操作太频繁，请 %{retry_after} 秒后再试。"

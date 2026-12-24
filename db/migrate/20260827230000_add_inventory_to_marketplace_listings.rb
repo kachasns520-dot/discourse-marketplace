@@ -43,4 +43,15 @@ class AddInventoryToMarketplaceListings < ActiveRecord::Migration[8.0]
       )
     SQL
   end
+
+  # Raw ADD CONSTRAINT statements are not invertible; dropping the columns is
+  # the exact inverse. PostgreSQL removes the check constraints that depend on
+  # those columns along with them.
+  def down
+    remove_column :marketplace_listings, :expires_at
+    remove_column :marketplace_listings, :stock_sold
+    remove_column :marketplace_listings, :stock_reserved
+    remove_column :marketplace_listings, :stock_quantity
+    remove_column :marketplace_listings, :inventory_mode
+  end
 end

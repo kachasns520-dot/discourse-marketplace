@@ -50,7 +50,7 @@ module("Integration | Component | MarketplaceListingDetail", function (hooks) {
 
     const openedWith =
       this.owner.lookup("service:composer").lastOpenNewMessageArgs;
-    assert.ok(openedWith, "openNewMessage was called");
+    assert.notStrictEqual(openedWith, undefined, "openNewMessage was called");
     assert.strictEqual(openedWith.recipients, "seller_user");
     assert.true(openedWith.title.includes("Vintage Synthesizer"));
   });
@@ -88,13 +88,11 @@ module("Integration | Component | MarketplaceListingDetail", function (hooks) {
       ".marketplace-listing-detail__description"
     );
 
-    assert.ok(hero, "the hero image link is rendered");
-    assert.ok(description, "the description section is rendered");
-    assert.true(
-      !!(
-        hero.compareDocumentPosition(description) &
-        Node.DOCUMENT_POSITION_FOLLOWING
-      ),
+    assert.notStrictEqual(hero, null, "the hero image link is rendered");
+    assert.notStrictEqual(description, null, "the description section is rendered");
+    assert.strictEqual(
+      hero.compareDocumentPosition(description),
+      Node.DOCUMENT_POSITION_FOLLOWING,
       "the hero image comes before the description section, not after it"
     );
 
@@ -452,8 +450,8 @@ module("Integration | Component | MarketplaceListingDetail", function (hooks) {
       <template>
         <MarketplaceListingDetail
           @listing={{this.listing}}
-          @transactions={{this.transactions}}
           @selectedTransactionId={{this.selectedTransactionId}}
+          @transactions={{this.transactions}}
         />
       </template>
     );

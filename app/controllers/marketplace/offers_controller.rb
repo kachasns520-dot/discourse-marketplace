@@ -2,8 +2,12 @@
 
 module Marketplace
   class OffersController < ::ApplicationController
+    include Marketplace::RateLimited
+
     requires_plugin Marketplace::PLUGIN_NAME
     requires_login
+
+    before_action :rate_limit_offer_creation, only: :create
 
     DEFAULT_PER_PAGE = 20
     MAX_PER_PAGE = 50
@@ -99,6 +103,10 @@ module Marketplace
     end
 
     private
+
+    def rate_limit_offer_creation
+      enforce_marketplace_rate_limit("offer_create", [[30, 1.hour]])
+    end
 
     def run_offer_mutation(service_class, policy_name)
       service_class.call(service_params.deep_merge(params: { offer_id: params[:id] })) do |result|

@@ -44,6 +44,7 @@ module Marketplace
         .includes(:seller, :category)
         .joins(:category)
         .where(marketplace_listings: { status: Marketplace::Listing.statuses[:active] })
+        .where(marketplace_listings: { deleted_at: nil })
         .where(marketplace_categories: { enabled: true })
         .where(
           "marketplace_listings.expires_at IS NULL OR marketplace_listings.expires_at > ?",

@@ -20,14 +20,19 @@ module Marketplace
 
     model :listing
     policy :can_transition_marketplace_listing_status
-    policy :transition_allowed
 
     transaction do
+      step :lock_listing
+      policy :transition_allowed
       model :listing, :apply_transition
       model :listing, :save_listing
     end
 
     private
+
+    def lock_listing(listing:)
+      listing.lock!
+    end
 
     def fetch_listing(params:)
       Marketplace::Listing.find_by(id: params.listing_id)

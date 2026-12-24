@@ -39,6 +39,30 @@ module Marketplace
       )
     end
 
+    # Batch lookup used by companion plugins that reconcile stored rows
+    # against the current transaction state. Returns a hash of
+    # `{ transaction_id => :pending | :completed | :cancelled }` for ids that
+    # still exist. Ids that are not present at all are deliberately absent from
+    # the hash: a hard-deleted row is indistinguishable from a different
+    # database, and callers must not treat that as invalidated.
+    def self.transaction_states(transaction_ids)
+      ids = Array(transaction_ids).filter_map { |value| normalize_id(value) }.uniq
+      return {} if ids.empty?
+
+      rows = Marketplace::Transaction.where(id: ids).pluck(:id, :status)
+
+      rows.each_with_object({}) do |(id, status), states|
+        states[id] =
+          if status == Marketplace::Transaction.statuses[:completed]
+            :completed
+          elsif status == Marketplace::Transaction.statuses[:cancelled]
+            :cancelled
+          else
+            :pending
+          end
+      end
+    end
+
     def self.normalize_id(value)
       return nil unless value.is_a?(Integer)
 

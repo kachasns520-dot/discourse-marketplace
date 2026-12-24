@@ -24,7 +24,6 @@ export default class MarketplaceListingRoute extends Route {
           `${baseUrl}?transaction_id=${encodeURIComponent(params.transaction_id)}`
         );
         transactions = exactResult.transactions;
-        transactionsPagination = exactResult.pagination;
 
         const pageResult = await ajax(`${baseUrl}?page=1`);
         const ids = new Set(transactions.map((transaction) => transaction.id));

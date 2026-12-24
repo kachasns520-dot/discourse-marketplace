@@ -7,7 +7,7 @@ const LISTING = {
   title: "Negotiable listing",
   category_id: 3,
   price_cents: 50000,
-  currency: "TRY",
+  currency: "CNY",
   status: "active",
   created_at: "2026-08-28T12:00:00.000Z",
   updated_at: "2026-08-28T12:00:00.000Z",
@@ -57,7 +57,7 @@ function offer(overrides = {}) {
     responded_by_id: null,
     status: "pending",
     amount_cents: 45000,
-    currency: "TRY",
+    currency: "CNY",
     expires_at: "2026-08-30T12:00:00.000Z",
     responded_at: null,
     accepted_transaction_id: null,
@@ -107,7 +107,7 @@ acceptance("Marketplace | offers | buyer", function (needs) {
     await click(".marketplace-offer-panel__new .btn-primary");
 
     assert.dom(".marketplace-offer-panel__item").exists({ count: 1 });
-    assert.dom(".marketplace-offer-panel__price").hasText("450.00 TRY");
+    assert.dom(".marketplace-offer-panel__price").hasText("450.00 CNY");
     assert.dom(".marketplace-offer-panel__item .btn").hasText("Withdraw");
   });
 });
@@ -133,12 +133,12 @@ acceptance("Marketplace | offers | seller", function (needs) {
   test("lets the seller send a counteroffer from the listing", async function (assert) {
     await visit("/marketplace/listings/42");
 
-    assert.dom(".marketplace-offer-panel__price").hasText("450.00 TRY");
+    assert.dom(".marketplace-offer-panel__price").hasText("450.00 CNY");
     await click(".marketplace-offer-panel__actions .btn:nth-child(3)");
     await fillIn(".marketplace-offer-panel__counter input", "475");
     await click(".marketplace-offer-panel__counter .btn-primary");
 
-    assert.dom(".marketplace-offer-panel__price").hasText("475.00 TRY");
+    assert.dom(".marketplace-offer-panel__price").hasText("475.00 CNY");
     assert.dom(".marketplace-offer-panel__counter").doesNotExist();
   });
 });

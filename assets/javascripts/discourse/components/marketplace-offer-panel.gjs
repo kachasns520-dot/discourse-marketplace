@@ -1,18 +1,14 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { concat, fn } from "@ember/helper";
-import { action } from "@ember/object";
 import { on } from "@ember/modifier";
+import { action } from "@ember/object";
 import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
-import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
-
-function formatPrice(cents, currency) {
-  return `${(cents / 100).toFixed(2)} ${currency}`;
-}
+import { formatPrice } from "../lib/marketplace-format.js";
 
 function amountToCents(value) {
   const normalized = value.trim().replace(",", ".");
@@ -108,7 +104,7 @@ export default class MarketplaceOfferPanel extends Component {
       : [updated, ...this.offers];
   }
 
-  async runOfferAction(offerId, fn) {
+  async runOfferAction(offerId, callback) {
     if (this.busyOfferId) {
       return;
     }
@@ -116,7 +112,7 @@ export default class MarketplaceOfferPanel extends Component {
     this.busyOfferId = offerId;
     this.errorMessage = null;
     try {
-      await fn();
+      await callback();
     } catch (error) {
       this.setError(error);
     } finally {
@@ -240,10 +236,10 @@ export default class MarketplaceOfferPanel extends Component {
               {{i18n "marketplace.offer.amount_label"}}
               <div class="marketplace-offer-panel__amount-input">
                 <input
-                  type="text"
                   inputmode="decimal"
-                  value={{this.offerAmount}}
                   placeholder={{i18n "marketplace.offer.amount_placeholder"}}
+                  type="text"
+                  value={{this.offerAmount}}
                   {{on "input" this.setOfferAmount}}
                 />
                 <span>{{@listing.currency}}</span>
@@ -251,10 +247,10 @@ export default class MarketplaceOfferPanel extends Component {
             </label>
             <DButton
               class="btn-primary"
-              @label="marketplace.offer.submit"
               @action={{this.createOffer}}
               @disabled={{this.creating}}
               @isLoading={{this.creating}}
+              @label="marketplace.offer.submit"
             />
           </div>
         {{/if}}
@@ -283,52 +279,52 @@ export default class MarketplaceOfferPanel extends Component {
                   <div class="marketplace-offer-panel__actions">
                     <DButton
                       class="btn-primary"
-                      @label="marketplace.offer.accept"
                       @action={{fn this.accept item}}
                       @disabled={{eq this.busyOfferId item.id}}
                       @isLoading={{eq this.busyOfferId item.id}}
+                      @label="marketplace.offer.accept"
                     />
                     <DButton
-                      @label="marketplace.offer.reject"
                       @action={{fn this.reject item}}
                       @disabled={{eq this.busyOfferId item.id}}
+                      @label="marketplace.offer.reject"
                     />
                     <DButton
-                      @label="marketplace.offer.counter"
                       @action={{fn this.beginCounter item}}
                       @disabled={{eq this.busyOfferId item.id}}
+                      @label="marketplace.offer.counter"
                     />
                   </div>
                 {{else if item.canWithdraw}}
                   <DButton
-                    @label="marketplace.offer.withdraw"
                     @action={{fn this.withdraw item}}
                     @disabled={{eq this.busyOfferId item.id}}
                     @isLoading={{eq this.busyOfferId item.id}}
+                    @label="marketplace.offer.withdraw"
                   />
                 {{/if}}
 
                 {{#if (eq this.counterOfferId item.id)}}
                   <div class="marketplace-offer-panel__counter">
                     <input
-                      type="text"
-                      inputmode="decimal"
-                      value={{this.counterAmount}}
                       aria-label={{i18n "marketplace.offer.amount_label"}}
+                      inputmode="decimal"
+                      type="text"
+                      value={{this.counterAmount}}
                       {{on "input" this.setCounterAmount}}
                     />
                     <span>{{item.offer.currency}}</span>
                     <DButton
                       class="btn-primary"
-                      @label="marketplace.offer.send_counter"
                       @action={{fn this.counter item}}
                       @disabled={{eq this.busyOfferId item.id}}
                       @isLoading={{eq this.busyOfferId item.id}}
+                      @label="marketplace.offer.send_counter"
                     />
                     <DButton
-                      @label="marketplace.offer.cancel"
                       @action={{this.cancelCounter}}
                       @disabled={{eq this.busyOfferId item.id}}
+                      @label="marketplace.offer.cancel"
                     />
                   </div>
                 {{/if}}

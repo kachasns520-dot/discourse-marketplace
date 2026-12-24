@@ -1,24 +1,20 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { concat, fn, hash } from "@ember/helper";
-import { action } from "@ember/object";
 import { on } from "@ember/modifier";
+import { action } from "@ember/object";
 import { LinkTo } from "@ember/routing";
 import PluginOutlet from "discourse/components/plugin-outlet";
 import lazyHash from "discourse/helpers/lazy-hash";
 import { ajax } from "discourse/lib/ajax";
-import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
-import MarketplaceNav from "./marketplace-nav";
+import { formatDate, formatPrice } from "../lib/marketplace-format.js";
+import MarketplaceNav from "./marketplace-nav.gjs";
 
 const ROLES = ["buyer", "seller"];
 const STATUSES = ["all", "pending", "completed", "cancelled"];
-
-function formatPrice(cents, currency) {
-  return `${(cents / 100).toFixed(2)} ${currency}`;
-}
 
 function relevantDate(transaction) {
   return (
@@ -26,13 +22,6 @@ function relevantDate(transaction) {
     transaction.cancelled_at ||
     transaction.created_at
   );
-}
-
-function formatDate(iso) {
-  if (!iso) {
-    return "";
-  }
-  return new Date(iso).toLocaleDateString();
 }
 
 function toViewModel(transaction) {
@@ -62,14 +51,22 @@ function toViewModel(transaction) {
 }
 
 export default class MarketplaceTransactionCenter extends Component {
-  @tracked role = this.args.initialRole || "buyer";
+  @tracked role;
   @tracked status = "all";
-  @tracked transactions = this.args.initialResult.transactions;
-  @tracked hasMore = this.args.initialResult.pagination.has_more;
-  @tracked page = this.args.initialResult.pagination.page;
+  @tracked transactions;
+  @tracked hasMore;
+  @tracked page;
   @tracked loading = false;
   @tracked errorMessage = null;
   @tracked busyTransactionId = null;
+
+  constructor(owner, args) {
+    super(owner, args);
+    this.role = args.initialRole || "buyer";
+    this.transactions = args.initialResult.transactions;
+    this.hasMore = args.initialResult.pagination.has_more;
+    this.page = args.initialResult.pagination.page;
+  }
 
   get roleTabs() {
     return ROLES.map((value) => ({
@@ -156,7 +153,7 @@ export default class MarketplaceTransactionCenter extends Component {
     );
   }
 
-  async runAction(transactionId, fn) {
+  async runAction(transactionId, callback) {
     if (this.busyTransactionId) {
       return;
     }
@@ -164,7 +161,7 @@ export default class MarketplaceTransactionCenter extends Component {
     this.busyTransactionId = transactionId;
     this.errorMessage = null;
     try {
-      await fn();
+      await callback();
     } catch (error) {
       this.errorMessage =
         error.jqXHR?.responseJSON?.errors?.join(", ") ||
@@ -210,10 +207,10 @@ export default class MarketplaceTransactionCenter extends Component {
               "marketplace-transaction-center__tab"
               (if tab.active " marketplace-transaction-center__tab--active" "")
             }}
-            @translatedLabel={{tab.label}}
             @action={{fn this.selectTab tab.value}}
-            @disabled={{this.loading}}
             @ariaPressed={{tab.active}}
+            @disabled={{this.loading}}
+            @translatedLabel={{tab.label}}
           />
         {{/each}}
       </div>
@@ -244,18 +241,18 @@ export default class MarketplaceTransactionCenter extends Component {
               data-transaction-id={{item.id}}
             >
               <LinkTo
-                @route="marketplace.listing"
+                class="marketplace-transaction-center__card-link"
                 @model={{item.listingId}}
                 @query={{hash transaction_id=item.id}}
-                class="marketplace-transaction-center__card-link"
+                @route="marketplace.listing"
               >
                 <span class="marketplace-transaction-center__media">
                   {{#if item.thumbnailUrl}}
                     <img
-                      src={{item.thumbnailUrl}}
                       alt={{item.title}}
-                      loading="lazy"
                       class="marketplace-transaction-center__image"
+                      loading="lazy"
+                      src={{item.thumbnailUrl}}
                     />
                   {{else}}
                     <span class="marketplace-transaction-center__placeholder">
@@ -303,30 +300,30 @@ export default class MarketplaceTransactionCenter extends Component {
                   {{#if item.canConfirm}}
                     <DButton
                       class="btn-primary btn-small"
-                      @label="marketplace.transaction.confirm_button"
                       @action={{fn this.confirm item}}
                       @disabled={{eq this.busyTransactionId item.id}}
                       @isLoading={{eq this.busyTransactionId item.id}}
+                      @label="marketplace.transaction.confirm_button"
                     />
                   {{/if}}
                   {{#if item.canCancel}}
                     <DButton
                       class="btn-small"
-                      @label="marketplace.transaction.cancel_button"
                       @action={{fn this.cancelTransaction item}}
                       @disabled={{eq this.busyTransactionId item.id}}
+                      @label="marketplace.transaction.cancel_button"
                     />
                   {{/if}}
                 </div>
               {{/if}}
 
               <PluginOutlet
+                @defaultGlimmer={{true}}
                 @name="marketplace-transaction-after-actions"
                 @outletArgs={{lazyHash
                   listing=(hash id=item.listingId title=item.title)
                   transaction=item.transaction
                 }}
-                @defaultGlimmer={{true}}
               />
             </article>
           {{/each}}
@@ -336,10 +333,10 @@ export default class MarketplaceTransactionCenter extends Component {
           <div class="marketplace-page__load-more">
             <DButton
               class="marketplace-transaction-center__load-more"
-              @label="marketplace.transaction.load_more"
               @action={{this.loadMore}}
               @disabled={{this.loading}}
               @isLoading={{this.loading}}
+              @label="marketplace.transaction.load_more"
             />
           </div>
         {{/if}}

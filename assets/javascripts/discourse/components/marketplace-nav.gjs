@@ -13,39 +13,39 @@ export default class MarketplaceNav extends Component {
 
   <template>
     <DHorizontalOverflowNav
-      @ariaLabel={{i18n "marketplace.nav.aria_label"}}
       class="marketplace-nav"
+      @ariaLabel={{i18n "marketplace.nav.aria_label"}}
     >
       <DNavItem
-        @route="marketplace.index"
-        @label="marketplace.title"
         @icon="tag"
+        @label="marketplace.title"
+        @route="marketplace.index"
       />
       {{#if this.currentUser}}
         <DNavItem
-          @route="marketplace.new"
-          @label="marketplace.new_listing"
           @icon="plus"
+          @label="marketplace.new_listing"
+          @route="marketplace.new"
         />
         <DNavItem
-          @route="marketplace.mine"
-          @label="marketplace.my_listings"
           @icon="list"
+          @label="marketplace.my_listings"
+          @route="marketplace.mine"
         />
         <DNavItem
-          @route="marketplace.favorites"
-          @label="marketplace.favorites.title"
           @icon="heart"
+          @label="marketplace.favorites.title"
+          @route="marketplace.favorites"
         />
         <DNavItem
-          @route="marketplace.offers"
-          @label="marketplace.offers.title"
           @icon="handshake"
+          @label="marketplace.offers.title"
+          @route="marketplace.offers"
         />
         <DNavItem
-          @route="marketplace.transactions"
-          @label="marketplace.my_transactions"
           @icon="right-left"
+          @label="marketplace.my_transactions"
+          @route="marketplace.transactions"
         />
       {{/if}}
     </DHorizontalOverflowNav>

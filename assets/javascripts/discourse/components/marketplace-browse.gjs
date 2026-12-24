@@ -1,26 +1,32 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
-import { action } from "@ember/object";
 import { on } from "@ember/modifier";
+import { action } from "@ember/object";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
-import { eq, not } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
-import MarketplaceListingCard from "./marketplace-listing-card";
-import MarketplaceNav from "./marketplace-nav";
+import MarketplaceListingCard from "./marketplace-listing-card.gjs";
+import MarketplaceNav from "./marketplace-nav.gjs";
 
 export default class MarketplaceBrowse extends Component {
-  @tracked listings = this.args.initialListingsResult.listings;
-  @tracked hasMore = this.args.initialListingsResult.pagination.has_more;
-  @tracked page = this.args.initialListingsResult.pagination.page;
+  @tracked listings;
+  @tracked hasMore;
+  @tracked page;
   @tracked loading = false;
   @tracked categoryId = "";
   @tracked query = "";
   @tracked sort = "newest";
   @tracked fieldFilters = {};
+
+  constructor(owner, args) {
+    super(owner, args);
+    this.listings = args.initialListingsResult.listings;
+    this.hasMore = args.initialListingsResult.pagination.has_more;
+    this.page = args.initialListingsResult.pagination.page;
+  }
 
   get sorts() {
     return [
@@ -170,11 +176,13 @@ export default class MarketplaceBrowse extends Component {
     }
   }
 
-  @action updateQuery(event) {
+  @action
+  updateQuery(event) {
     this.query = event.target.value;
   }
 
-  @action updateCategory(event) {
+  @action
+  updateCategory(event) {
     if (this.loading) {
       return;
     }
@@ -183,7 +191,8 @@ export default class MarketplaceBrowse extends Component {
     this.fetchListings(1);
   }
 
-  @action selectCategory(category) {
+  @action
+  selectCategory(category) {
     if (this.loading) {
       return;
     }
@@ -193,7 +202,8 @@ export default class MarketplaceBrowse extends Component {
     this.fetchListings(1);
   }
 
-  @action showAllCategories() {
+  @action
+  showAllCategories() {
     if (this.loading) {
       return;
     }
@@ -202,7 +212,8 @@ export default class MarketplaceBrowse extends Component {
     this.fetchListings(1);
   }
 
-  @action updateSort(event) {
+  @action
+  updateSort(event) {
     if (this.loading) {
       return;
     }
@@ -210,14 +221,16 @@ export default class MarketplaceBrowse extends Component {
     this.fetchListings(1);
   }
 
-  @action updateStructuredFilter(field, event) {
+  @action
+  updateStructuredFilter(field, event) {
     this.fieldFilters = {
       ...this.fieldFilters,
       [field.key]: event.target.value,
     };
   }
 
-  @action updateIntegerStructuredFilter(field, bound, event) {
+  @action
+  updateIntegerStructuredFilter(field, bound, event) {
     const current = this.fieldFilters[field.key] ?? {};
     this.fieldFilters = {
       ...this.fieldFilters,
@@ -225,7 +238,8 @@ export default class MarketplaceBrowse extends Component {
     };
   }
 
-  @action clearStructuredFilters() {
+  @action
+  clearStructuredFilters() {
     if (this.loading) {
       return;
     }
@@ -233,7 +247,8 @@ export default class MarketplaceBrowse extends Component {
     this.fetchListings(1);
   }
 
-  @action clearFilterChip(chip) {
+  @action
+  clearFilterChip(chip) {
     if (this.loading) {
       return;
     }
@@ -250,7 +265,8 @@ export default class MarketplaceBrowse extends Component {
     this.fetchListings(1);
   }
 
-  @action clearAllFilters() {
+  @action
+  clearAllFilters() {
     if (this.loading) {
       return;
     }
@@ -261,12 +277,14 @@ export default class MarketplaceBrowse extends Component {
     this.fetchListings(1);
   }
 
-  @action search(event) {
+  @action
+  search(event) {
     event.preventDefault();
     this.fetchListings(1);
   }
 
-  @action loadMore() {
+  @action
+  loadMore() {
     if (this.hasMore) {
       this.fetchListings(this.page + 1);
     }
@@ -292,27 +310,27 @@ export default class MarketplaceBrowse extends Component {
                 "magnifying-glass"
               }}</span>
             <input
-              type="text"
-              class="marketplace-browse__search"
               aria-label={{i18n "marketplace.browse.search_placeholder"}}
-              placeholder={{i18n "marketplace.browse.search_placeholder"}}
-              value={{this.query}}
+              class="marketplace-browse__search"
               disabled={{this.loading}}
+              placeholder={{i18n "marketplace.browse.search_placeholder"}}
+              type="text"
+              value={{this.query}}
               {{on "input" this.updateQuery}}
             />
           </label>
 
           <select
-            class="marketplace-browse__category"
             aria-label={{i18n "marketplace.browse.category_all"}}
+            class="marketplace-browse__category"
             disabled={{this.loading}}
             {{on "change" this.updateCategory}}
           >
             <option value="">{{i18n "marketplace.browse.category_all"}}</option>
             {{#each @categories as |category|}}
               <option
-                value={{category.id}}
                 selected={{eq category.id this.categoryId}}
+                value={{category.id}}
               >
                 {{category.name}}
               </option>
@@ -320,15 +338,15 @@ export default class MarketplaceBrowse extends Component {
           </select>
 
           <select
-            class="marketplace-browse__sort"
             aria-label={{i18n "marketplace.browse.sort_label"}}
+            class="marketplace-browse__sort"
             disabled={{this.loading}}
             {{on "change" this.updateSort}}
           >
             {{#each this.sorts as |sortOption|}}
               <option
-                value={{sortOption.value}}
                 selected={{eq sortOption.value this.sort}}
+                value={{sortOption.value}}
               >
                 {{sortOption.label}}
               </option>
@@ -337,24 +355,24 @@ export default class MarketplaceBrowse extends Component {
 
           <DButton
             class="btn-primary marketplace-browse__search-button"
-            @type="submit"
-            @label="marketplace.browse.search_button"
-            @icon="magnifying-glass"
             @disabled={{this.loading}}
+            @icon="magnifying-glass"
             @isLoading={{this.loading}}
+            @label="marketplace.browse.search_button"
+            @type="submit"
           />
         </div>
 
         <div class="marketplace-browse__filter-chips">
           <button
-            type="button"
+            aria-pressed={{not this.hasActiveFilters}}
             class={{if
               this.hasActiveFilters
               "marketplace-browse__filter-chip"
               "marketplace-browse__filter-chip marketplace-browse__filter-chip--active"
             }}
-            aria-pressed={{not this.hasActiveFilters}}
             disabled={{this.loading}}
+            type="button"
             {{on "click" this.clearAllFilters}}
           >
             {{i18n "marketplace.browse.all_filter"}}
@@ -362,9 +380,9 @@ export default class MarketplaceBrowse extends Component {
 
           {{#each this.activeFilterChips as |chip|}}
             <button
-              type="button"
               class="marketplace-browse__filter-chip marketplace-browse__filter-chip--selected"
               disabled={{this.loading}}
+              type="button"
               {{on "click" (fn this.clearFilterChip chip)}}
             >
               <span>{{chip.label}}</span>
@@ -375,9 +393,9 @@ export default class MarketplaceBrowse extends Component {
           {{#if this.hasActiveFilters}}
             <DButton
               class="btn-flat marketplace-browse__clear-all-filters"
-              @label="marketplace.browse.clear_filters"
               @action={{this.clearAllFilters}}
               @disabled={{this.loading}}
+              @label="marketplace.browse.clear_filters"
             />
           {{/if}}
         </div>
@@ -388,9 +406,9 @@ export default class MarketplaceBrowse extends Component {
               <h2>{{i18n "marketplace.browse.dynamic_filters"}}</h2>
               <DButton
                 class="btn-flat marketplace-browse__clear-filters"
-                @label="marketplace.browse.clear_filters"
                 @action={{this.clearStructuredFilters}}
                 @disabled={{this.loading}}
+                @label="marketplace.browse.clear_filters"
               />
             </div>
 
@@ -409,10 +427,10 @@ export default class MarketplaceBrowse extends Component {
                       <label>
                         <span>{{i18n "marketplace.browse.integer_min"}}</span>
                         <input
-                          type="number"
-                          step="1"
-                          value={{field.minValue}}
                           disabled={{this.loading}}
+                          step="1"
+                          type="number"
+                          value={{field.minValue}}
                           {{on
                             "input"
                             (fn this.updateIntegerStructuredFilter field "min")
@@ -422,10 +440,10 @@ export default class MarketplaceBrowse extends Component {
                       <label>
                         <span>{{i18n "marketplace.browse.integer_max"}}</span>
                         <input
-                          type="number"
-                          step="1"
-                          value={{field.maxValue}}
                           disabled={{this.loading}}
+                          step="1"
+                          type="number"
+                          value={{field.maxValue}}
                           {{on
                             "input"
                             (fn this.updateIntegerStructuredFilter field "max")
@@ -444,8 +462,8 @@ export default class MarketplaceBrowse extends Component {
                         }}</option>
                       {{#each field.choices as |choice|}}
                         <option
-                          value={{choice.value}}
                           selected={{eq choice.value field.value}}
+                          value={{choice.value}}
                         >
                           {{choice.label}}
                         </option>
@@ -460,22 +478,22 @@ export default class MarketplaceBrowse extends Component {
                       <option value="">{{i18n
                           "marketplace.browse.filter_any"
                         }}</option>
-                      <option value="true" selected={{eq field.value "true"}}>
+                      <option selected={{eq field.value "true"}} value="true">
                         {{i18n "marketplace.listing.boolean_yes"}}
                       </option>
-                      <option value="false" selected={{eq field.value "false"}}>
+                      <option selected={{eq field.value "false"}} value="false">
                         {{i18n "marketplace.listing.boolean_no"}}
                       </option>
                     </select>
                   {{else}}
                     <input
-                      type="text"
                       aria-label={{field.label}}
-                      value={{field.value}}
                       disabled={{this.loading}}
                       placeholder={{i18n
                         "marketplace.browse.text_filter_placeholder"
                       }}
+                      type="text"
+                      value={{field.value}}
                       {{on "input" (fn this.updateStructuredFilter field)}}
                     />
                   {{/if}}
@@ -492,24 +510,24 @@ export default class MarketplaceBrowse extends Component {
             <h2>{{i18n "marketplace.browse.popular_categories"}}</h2>
             <DButton
               class="btn-flat marketplace-browse__section-link"
-              @label="marketplace.browse.view_all_categories"
               @action={{this.showAllCategories}}
               @disabled={{this.loading}}
+              @label="marketplace.browse.view_all_categories"
             />
           </div>
 
           <div class="marketplace-browse__category-strip">
             {{#each this.featuredCategories as |category|}}
               <button
-                type="button"
+                aria-pressed={{eq category.id this.categoryId}}
                 class={{if
                   (eq category.id this.categoryId)
                   "marketplace-browse__category-card marketplace-browse__category-card--active"
                   "marketplace-browse__category-card"
                 }}
                 data-category-id={{category.id}}
-                aria-pressed={{eq category.id this.categoryId}}
                 disabled={{this.loading}}
+                type="button"
                 {{on "click" (fn this.selectCategory category)}}
               >
                 <span class="marketplace-browse__category-card-icon">{{dIcon
@@ -543,10 +561,10 @@ export default class MarketplaceBrowse extends Component {
           <div class="marketplace-page__load-more">
             <DButton
               class="marketplace-browse__load-more"
-              @label="marketplace.browse.load_more"
               @action={{this.loadMore}}
               @disabled={{this.loading}}
               @isLoading={{this.loading}}
+              @label="marketplace.browse.load_more"
             />
           </div>
         {{/if}}

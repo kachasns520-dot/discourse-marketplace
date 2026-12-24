@@ -1,4 +1,4 @@
-import MarketplaceMyListings from "../../components/marketplace-my-listings";
+import MarketplaceMyListings from "../../components/marketplace-my-listings.gjs";
 
 export default <template>
   <MarketplaceMyListings

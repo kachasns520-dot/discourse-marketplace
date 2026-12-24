@@ -1,8 +1,8 @@
-import MarketplaceTransactionCenter from "../../components/marketplace-transaction-center";
+import MarketplaceTransactionCenter from "../../components/marketplace-transaction-center.gjs";
 
 export default <template>
   <MarketplaceTransactionCenter
-    @initialRole={{@controller.model.initialRole}}
     @initialResult={{@controller.model.initialResult}}
+    @initialRole={{@controller.model.initialRole}}
   />
 </template>

@@ -24,3 +24,4 @@ tr_TR:
       field_too_long: "%{label} %{count} karakterden uzun olamaz"
       field_html_not_allowed: "%{label} HTML içeremez"
       html_not_allowed: "HTML içeremez"
+      rate_limited: "Çok fazla istek. %{retry_after} saniye sonra tekrar deneyin."

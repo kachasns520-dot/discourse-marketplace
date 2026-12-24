@@ -435,36 +435,36 @@ describe Marketplace::TransactionsController do
 
   describe "immutable transaction snapshot" do
     it "keeps a transaction's historical title/price/currency after the seller later edits the listing" do
-      listing = build_listing(title: "Ürün A", price_cents: 10_000, currency: "USD")
+      listing = build_listing(title: "测试商品 A", price_cents: 10_000, currency: "USD")
       sign_in(buyer)
 
       post "/marketplace/transactions.json", params: { listing_id: listing.id }
       first_transaction_id = json_body["id"]
-      expect(json_body["listing_title_snapshot"]).to eq("Ürün A")
+      expect(json_body["listing_title_snapshot"]).to eq("测试商品 A")
       expect(json_body["price_cents_snapshot"]).to eq(10_000)
       expect(json_body["currency_snapshot"]).to eq("USD")
 
-      listing.update!(title: "Ürün B", price_cents: 15_000)
+      listing.update!(title: "测试商品 B", price_cents: 15_000)
 
       get "/marketplace/transactions/#{first_transaction_id}.json"
 
-      expect(json_body["listing_title_snapshot"]).to eq("Ürün A")
+      expect(json_body["listing_title_snapshot"]).to eq("测试商品 A")
       expect(json_body["price_cents_snapshot"]).to eq(10_000)
       expect(json_body["currency_snapshot"]).to eq("USD")
     end
 
     it "captures the listing's new terms on a genuinely new later transaction, for SINGLE inventory mode" do
-      listing = build_listing(title: "Ürün A", price_cents: 10_000, currency: "USD")
+      listing = build_listing(title: "测试商品 A", price_cents: 10_000, currency: "USD")
       sign_in(buyer)
 
       post "/marketplace/transactions.json", params: { listing_id: listing.id }
       post "/marketplace/transactions/#{json_body["id"]}/cancel.json"
 
-      listing.update!(title: "Ürün B", price_cents: 15_000)
+      listing.update!(title: "测试商品 B", price_cents: 15_000)
 
       post "/marketplace/transactions.json", params: { listing_id: listing.id }
 
-      expect(json_body["listing_title_snapshot"]).to eq("Ürün B")
+      expect(json_body["listing_title_snapshot"]).to eq("测试商品 B")
       expect(json_body["price_cents_snapshot"]).to eq(15_000)
     end
   end

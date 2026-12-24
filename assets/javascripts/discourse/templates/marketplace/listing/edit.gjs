@@ -1,4 +1,4 @@
-import MarketplaceListingForm from "../../../components/marketplace-listing-form";
+import MarketplaceListingForm from "../../../components/marketplace-listing-form.gjs";
 
 export default <template>
   <div class="marketplace-listing-edit">

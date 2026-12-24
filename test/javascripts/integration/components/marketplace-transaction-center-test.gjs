@@ -14,7 +14,7 @@ module(
         listing_id: 10,
         role: "buyer",
         status: "pending",
-        listing_title_snapshot: "Ürün A",
+        listing_title_snapshot: "测试商品 A",
         price_cents_snapshot: 10000,
         currency_snapshot: "USD",
         listing_thumbnail_url: null,
@@ -38,8 +38,8 @@ module(
       await render(
         <template>
           <MarketplaceTransactionCenter
-            @initialRole="buyer"
             @initialResult={{this.initialResult}}
+            @initialRole="buyer"
           />
         </template>
       );
@@ -47,7 +47,7 @@ module(
       assert.dom(".marketplace-transaction-center__card").exists({ count: 1 });
       assert
         .dom(".marketplace-transaction-center__title")
-        .hasText("Ürün A", "renders the snapshot title");
+        .hasText("测试商品 A", "renders the snapshot title");
       assert
         .dom(".marketplace-transaction-center__price")
         .hasText("100.00 USD", "renders the snapshot price/currency");
@@ -62,8 +62,8 @@ module(
       await render(
         <template>
           <MarketplaceTransactionCenter
-            @initialRole="buyer"
             @initialResult={{this.initialResult}}
+            @initialRole="buyer"
           />
         </template>
       );
@@ -81,8 +81,8 @@ module(
       await render(
         <template>
           <MarketplaceTransactionCenter
-            @initialRole="buyer"
             @initialResult={{this.initialResult}}
+            @initialRole="buyer"
           />
         </template>
       );
@@ -99,8 +99,8 @@ module(
       await render(
         <template>
           <MarketplaceTransactionCenter
-            @initialRole="buyer"
             @initialResult={{this.initialResult}}
+            @initialRole="buyer"
           />
         </template>
       );
@@ -126,8 +126,8 @@ module(
       await render(
         <template>
           <MarketplaceTransactionCenter
-            @initialRole="buyer"
             @initialResult={{this.initialResult}}
+            @initialRole="buyer"
           />
         </template>
       );
@@ -153,8 +153,8 @@ module(
       await render(
         <template>
           <MarketplaceTransactionCenter
-            @initialRole="buyer"
             @initialResult={{this.initialResult}}
+            @initialRole="buyer"
           />
         </template>
       );
@@ -171,8 +171,8 @@ module(
       await render(
         <template>
           <MarketplaceTransactionCenter
-            @initialRole="buyer"
             @initialResult={{this.initialResult}}
+            @initialRole="buyer"
           />
         </template>
       );
@@ -200,8 +200,8 @@ module(
       await render(
         <template>
           <MarketplaceTransactionCenter
-            @initialRole="buyer"
             @initialResult={{this.initialResult}}
+            @initialRole="buyer"
           />
         </template>
       );

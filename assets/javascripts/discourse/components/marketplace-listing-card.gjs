@@ -8,18 +8,20 @@ import { ajax } from "discourse/lib/ajax";
 import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
-
-function formatPrice(cents, currency) {
-  return `${(cents / 100).toFixed(2)} ${currency}`;
-}
+import { formatPrice } from "../lib/marketplace-format.js";
 
 export default class MarketplaceListingCard extends Component {
   @service currentUser;
   @service composer;
 
-  @tracked favorited = !!this.args.listing.favorited;
+  @tracked favorited;
   @tracked favoriteBusy = false;
   @tracked favoriteError = null;
+
+  constructor(owner, args) {
+    super(owner, args);
+    this.favorited = !!args.listing.favorited;
+  }
 
   get listing() {
     return this.args.listing;
@@ -107,7 +109,7 @@ export default class MarketplaceListingCard extends Component {
       this.favorited = !!result.favorited;
       this.listing.favorited = this.favorited;
       this.args.onFavoriteChange?.(this.listing.id, this.favorited);
-    } catch (_error) {
+    } catch {
       this.favoriteError = i18n("marketplace.favorites.error");
     } finally {
       this.favoriteBusy = false;
@@ -117,17 +119,17 @@ export default class MarketplaceListingCard extends Component {
   <template>
     <article class="marketplace-listing-card">
       <LinkTo
-        @route="marketplace.listing"
-        @model={{this.listing.id}}
         class="marketplace-listing-card__media-link"
+        @model={{this.listing.id}}
+        @route="marketplace.listing"
       >
         <span class="marketplace-listing-card__media">
           {{#if this.listing.thumbnail_url}}
             <img
-              src={{this.listing.thumbnail_url}}
               alt={{this.listing.title}}
-              loading="lazy"
               class="marketplace-listing-card__image"
+              loading="lazy"
+              src={{this.listing.thumbnail_url}}
             />
           {{else}}
             <span class="marketplace-listing-card__placeholder">
@@ -166,12 +168,12 @@ export default class MarketplaceListingCard extends Component {
             <span class="marketplace-listing-card__seller">
               {{#if this.sellerAvatarUrl}}
                 <img
-                  class="marketplace-listing-card__seller-avatar"
-                  src={{this.sellerAvatarUrl}}
                   alt=""
-                  width="24"
+                  class="marketplace-listing-card__seller-avatar"
                   height="24"
                   loading="lazy"
+                  src={{this.sellerAvatarUrl}}
+                  width="24"
                 />
               {{/if}}
               <span class="marketplace-listing-card__seller-label">{{i18n
@@ -189,20 +191,20 @@ export default class MarketplaceListingCard extends Component {
         {{#if this.currentUser}}
           <DButton
             class="btn-default btn-small marketplace-listing-card__favorite"
-            @translatedLabel={{this.favoriteLabel}}
-            @icon="heart"
             @action={{this.toggleFavorite}}
-            @disabled={{this.favoriteBusy}}
-            @isLoading={{this.favoriteBusy}}
             @ariaPressed={{this.favorited}}
+            @disabled={{this.favoriteBusy}}
+            @icon="heart"
+            @isLoading={{this.favoriteBusy}}
+            @translatedLabel={{this.favoriteLabel}}
           />
         {{/if}}
 
         {{#if this.listing.seller}}
           <LinkTo
-            @route="marketplace.seller"
-            @model={{this.listing.seller.username}}
             class="btn btn-default btn-small marketplace-listing-card__storefront"
+            @model={{this.listing.seller.username}}
+            @route="marketplace.seller"
           >
             {{i18n "marketplace.storefront.view_storefront"}}
           </LinkTo>
@@ -210,9 +212,9 @@ export default class MarketplaceListingCard extends Component {
 
         {{#if this.isSeller}}
           <LinkTo
-            @route="marketplace.listing.edit"
-            @model={{this.listing.id}}
             class="btn btn-default btn-small marketplace-listing-card__edit"
+            @model={{this.listing.id}}
+            @route="marketplace.listing.edit"
           >
             {{i18n "marketplace.listing.edit_button"}}
           </LinkTo>
@@ -220,15 +222,15 @@ export default class MarketplaceListingCard extends Component {
           {{#if this.canMessageSeller}}
             <DButton
               class="btn-default btn-small marketplace-listing-card__message"
-              @label="marketplace.listing.message_seller_button"
               @action={{this.messageSeller}}
+              @label="marketplace.listing.message_seller_button"
             />
           {{/if}}
           {{#if this.canBuy}}
             <LinkTo
-              @route="marketplace.listing"
-              @model={{this.listing.id}}
               class="btn btn-primary btn-small marketplace-listing-card__buy"
+              @model={{this.listing.id}}
+              @route="marketplace.listing"
             >
               {{i18n "marketplace.listing.buy_button"}}
             </LinkTo>

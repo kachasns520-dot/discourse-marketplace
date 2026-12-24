@@ -23,4 +23,17 @@ class ReplaceMarketplaceTransactionsListingUniqueIndex < ActiveRecord::Migration
               where: "status <> 20",
               name: "idx_marketplace_transactions_listing_buyer_open"
   end
+
+  # `change` cannot invert `remove_index` when only a name is given.
+  def down
+    remove_index :marketplace_transactions,
+                 name: "idx_marketplace_transactions_listing_buyer_open",
+                 if_exists: true
+
+    add_index :marketplace_transactions,
+              :listing_id,
+              unique: true,
+              where: "status <> 20",
+              name: "idx_marketplace_transactions_listing_open"
+  end
 end

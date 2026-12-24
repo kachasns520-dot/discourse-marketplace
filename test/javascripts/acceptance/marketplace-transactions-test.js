@@ -24,7 +24,7 @@ function transaction(overrides = {}) {
     updated_at: "2026-08-28T12:00:00.000Z",
     listing_title_snapshot: "Mechanical keyboard",
     price_cents_snapshot: 90000,
-    currency_snapshot: "TRY",
+    currency_snapshot: "CNY",
     snapshot_captured: true,
     role: "buyer",
     listing_thumbnail_url: null,
@@ -131,7 +131,7 @@ acceptance("Marketplace | transaction center", function (needs) {
       .hasText("Mechanical keyboard");
     assert
       .dom('[data-transaction-id="501"] .marketplace-transaction-center__price')
-      .hasText("900.00 TRY");
+      .hasText("900.00 CNY");
     assert
       .dom(".marketplace-transaction-center__tab:first-child")
       .hasAttribute("aria-pressed", "true");

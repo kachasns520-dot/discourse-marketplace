@@ -18,6 +18,12 @@ module Marketplace
     enum :status, { draft: 0, active: 10, reserved: 20, sold: 30, archived: 40 }, scopes: false
     enum :inventory_mode, { single: 0, finite: 10, unlimited: 20 }, scopes: false
 
+    scope :not_deleted, -> { where(deleted_at: nil) }
+
+    def deleted?
+      deleted_at.present?
+    end
+
     validates :title, presence: true, length: { in: 3..255 }
     validates :raw, presence: true
     validates :price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
@@ -66,6 +72,7 @@ module Marketplace
     # docs/MARKETPLACE_ARCHITECTURE.md). Guardian and the transaction
     # services both key off this rather than re-deriving it.
     def purchasable?
+      return false if deleted?
       return false if !active?
       return false if expired?
       return true if !finite?

@@ -6,13 +6,19 @@ import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
-import MarketplaceListingCard from "./marketplace-listing-card";
-import MarketplaceNav from "./marketplace-nav";
+import MarketplaceListingCard from "./marketplace-listing-card.gjs";
+import MarketplaceNav from "./marketplace-nav.gjs";
 
 export default class MarketplaceSellerStorefront extends Component {
-  @tracked listings = this.args.initialResult.listings;
-  @tracked pagination = this.args.initialResult.pagination;
+  @tracked listings;
+  @tracked pagination;
   @tracked loading = false;
+
+  constructor(owner, args) {
+    super(owner, args);
+    this.listings = args.initialResult.listings;
+    this.pagination = args.initialResult.pagination;
+  }
 
   get seller() {
     return this.args.initialResult.seller;
@@ -67,18 +73,18 @@ export default class MarketplaceSellerStorefront extends Component {
     >
       <MarketplaceNav />
 
-      <LinkTo @route="marketplace.index" class="marketplace-storefront__back">
+      <LinkTo class="marketplace-storefront__back" @route="marketplace.index">
         {{i18n "marketplace.storefront.back"}}
       </LinkTo>
 
       <section class="marketplace-storefront__hero">
         {{#if this.avatarUrl}}
           <img
-            class="marketplace-storefront__avatar"
-            src={{this.avatarUrl}}
             alt={{this.displayName}}
-            width="144"
+            class="marketplace-storefront__avatar"
             height="144"
+            src={{this.avatarUrl}}
+            width="144"
           />
         {{/if}}
 
@@ -116,10 +122,10 @@ export default class MarketplaceSellerStorefront extends Component {
             <div class="marketplace-page__load-more">
               <DButton
                 class="marketplace-storefront__load-more"
-                @label="marketplace.storefront.load_more"
                 @action={{this.loadMore}}
                 @disabled={{this.loading}}
                 @isLoading={{this.loading}}
+                @label="marketplace.storefront.load_more"
               />
             </div>
           {{/if}}

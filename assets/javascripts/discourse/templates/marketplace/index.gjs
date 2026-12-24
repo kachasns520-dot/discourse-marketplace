@@ -1,5 +1,5 @@
 import { i18n } from "discourse-i18n";
-import MarketplaceBrowse from "../../components/marketplace-browse";
+import MarketplaceBrowse from "../../components/marketplace-browse.gjs";
 
 export default <template>
   {{#if @controller.model.initialLoadFailed}}

@@ -148,7 +148,7 @@ module("Integration | Component | MarketplaceListingCard", function (hooks) {
 
     const openedWith =
       this.owner.lookup("service:composer").lastOpenNewMessageArgs;
-    assert.ok(openedWith, "openNewMessage was called");
+    assert.notStrictEqual(openedWith, undefined, "openNewMessage was called");
     assert.strictEqual(openedWith.recipients, "seller_user");
     assert.true(openedWith.title.includes("Vintage Synthesizer"));
   });

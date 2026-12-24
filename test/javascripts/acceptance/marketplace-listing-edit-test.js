@@ -15,7 +15,7 @@ const LISTING = {
   title: "Editable listing",
   category_id: CATEGORY.id,
   price_cents: 50000,
-  currency: "TRY",
+  currency: "CNY",
   status: "active",
   published_at: null,
   closed_at: null,
@@ -80,7 +80,7 @@ acceptance("Marketplace | listing edit", function (needs) {
   needs.user({ id: 7, username: "seller" });
   needs.settings({
     marketplace_enabled: true,
-    marketplace_allowed_currencies: "TRY|USD",
+    marketplace_allowed_currencies: "CNY|USD",
   });
   needs.pretender(stubListingEditEndpoints);
 

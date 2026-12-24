@@ -1,0 +1,253 @@
+zh_CN:
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          marketplace: "交易市场"
+  js:
+    notifications:
+      alt:
+        marketplace:
+          transaction_started: "交易"
+          transaction_confirmed: "交易"
+          transaction_completed: "交易"
+          transaction_cancelled: "交易"
+          offer_received: "出价"
+          offer_countered: "出价"
+          offer_accepted: "出价"
+          offer_rejected: "出价"
+          offer_withdrawn: "出价"
+
+    marketplace:
+      title: "交易市场"
+      new_listing: "发布商品"
+      my_listings: "我的商品"
+      my_transactions: "我的交易"
+
+      nav:
+        aria_label: "交易市场"
+
+      admin:
+        title: "交易市场"
+        categories:
+          short_title: "分类"
+          title: "交易市场分类"
+          description: "创建、排序、启用、停用或删除交易市场商品使用的分类。"
+          new_title: "新建分类"
+          name: "名称"
+          slug: "标识"
+          position: "排序"
+          enabled: "启用"
+          create: "创建分类"
+          save: "保存"
+          delete: "删除"
+          delete_confirm: "永久删除 %{name}？仍被商品使用的分类不能删除。"
+          empty: "还没有创建交易市场分类。"
+          error: "分类修改没有完成，请检查填写内容后重试。"
+          fields:
+            title: "商品字段"
+            add: "添加字段"
+            save: "保存字段"
+            empty: "这个分类还没有商品字段。"
+            key: "字段键"
+            label: "字段名称"
+            type: "字段类型"
+            required: "必填"
+            placeholder: "占位提示"
+            help_text: "帮助说明"
+            choices: "选项（每行一个：值 | 显示名）"
+            types:
+              text: "文本"
+              textarea: "长文本"
+              integer: "数字"
+              boolean: "是/否"
+              select: "下拉选择"
+
+      notifications:
+        transaction_started: "%{username} 想买「%{listing_title}」"
+        transaction_started_title: "有新的交易"
+        transaction_confirmed: "%{username} 已确认「%{listing_title}」的交易"
+        transaction_confirmed_title: "收到交易确认"
+        transaction_completed: "「%{listing_title}」的交易已完成"
+        transaction_completed_title: "交易已完成"
+        transaction_cancelled: "%{username} 取消了「%{listing_title}」的交易"
+        transaction_cancelled_title: "交易已取消"
+        offer_received: "%{username} 对「%{listing_title}」出价了"
+        offer_received_title: "收到新的出价"
+        offer_countered: "%{username} 对「%{listing_title}」还价了"
+        offer_countered_title: "收到还价"
+        offer_accepted: "%{username} 接受了你对「%{listing_title}」的出价"
+        offer_accepted_title: "出价已被接受"
+        offer_rejected: "%{username} 拒绝了你对「%{listing_title}」的出价"
+        offer_rejected_title: "出价已被拒绝"
+        offer_withdrawn: "%{username} 撤回了对「%{listing_title}」的出价"
+        offer_withdrawn_title: "出价已撤回"
+
+      mine:
+        title: "我的商品"
+        empty: "你还没有发布过商品。"
+        load_more: "加载更多"
+
+      favorites:
+        title: "收藏"
+        add: "加入收藏"
+        remove: "取消收藏"
+        empty: "你还没有收藏任何商品。"
+        load_more: "加载更多"
+        error: "收藏操作没有完成，请重试。"
+
+      storefront:
+        back: "返回交易市场"
+        eyebrow: "卖家主页"
+        view_profile: "查看论坛资料"
+        view_storefront: "进入卖家主页"
+        listings_title: "在售商品"
+        empty: "这个卖家暂时没有在售商品。"
+        load_more: "加载更多"
+
+      offers:
+        title: "我的出价"
+        tabs:
+          buyer: "我发出的"
+          seller: "我收到的"
+        filters:
+          all: "全部"
+        status_filter: "按状态筛选出价"
+        empty: "没有符合条件的出价。"
+        load_more: "加载更多"
+
+      offer:
+        panel_title: "出价"
+        amount_label: "出价金额"
+        amount_placeholder: "输入金额"
+        submit: "出价"
+        from_buyer: "%{username} 的出价"
+        counterparty: "与 %{username} 交易"
+        asking_price: "标价：%{price}"
+        expires: "有效期至：%{date}"
+        accept: "接受"
+        reject: "拒绝"
+        counter: "还价"
+        send_counter: "发送还价"
+        withdraw: "撤回"
+        cancel: "取消"
+        loading: "正在加载出价…"
+        invalid_amount: "请输入有效金额，最多两位小数。"
+        error: "出价操作没有完成，请重试。"
+        status:
+          pending: "等待回应"
+          accepted: "已接受"
+          rejected: "已拒绝"
+          withdrawn: "已撤回"
+          expired: "已过期"
+        errors:
+          offer_already_pending: "你对这个商品已经有一笔待回应的出价。"
+          buyer_has_pending_transaction: "这个商品已经有一笔待完成的购买交易。"
+          listing_unavailable: "这个商品已不能再出价。"
+          offer_expired: "这笔出价已经过期。"
+          offer_not_pending: "这笔出价已不在等待回应。"
+          offer_not_below_asking_price: "首次出价必须低于标价。"
+          offer_above_asking_price: "还价不能高于当前标价。"
+          offer_amount_unchanged: "还价金额需要与上一次不同。"
+          offer_invalid: "这笔出价无效。"
+
+      browse:
+        sort_newest: "最新"
+        sort_price_asc: "价格从低到高"
+        sort_price_desc: "价格从高到低"
+        sort_label: "商品排序"
+        search_placeholder: "搜索商品"
+        category_all: "全部分类"
+        search_button: "搜索"
+        load_more: "加载更多"
+        empty: "没有找到商品。"
+        initial_load_error: "部分交易市场数据加载失败，请稍后重试。"
+        dynamic_filters: "商品详情"
+        clear_filters: "清除筛选"
+        filter_any: "不限"
+        integer_min: "最小值"
+        integer_max: "最大值"
+        text_filter_placeholder: "包含…"
+        all_filter: "全部"
+        popular_categories: "热门分类"
+        view_all_categories: "全部分类"
+        category_browse_hint: "浏览商品"
+        featured_listings: "精选商品"
+        view_all_listings: "查看全部"
+        latest_listings: "最新商品"
+
+      form:
+        new_title: "发布商品"
+        edit_title: "编辑商品"
+        title_label: "标题"
+        description_label: "描述"
+        category_label: "分类"
+        category_placeholder: "选择分类"
+        structured_fields_heading: "商品详情"
+        select_placeholder: "请选择"
+        upload_button: "添加图片或文件"
+        upload_uploading: "正在上传…"
+        price_label: "价格"
+        currency_label: "货币"
+        inventory_mode_label: "出售方式"
+        inventory_mode_single: "单件"
+        inventory_mode_finite: "限量"
+        inventory_mode_unlimited: "不限量"
+        stock_quantity_label: "库存数量"
+        expires_at_label: "商品到期时间（可选）"
+        expires_at_hint: "留空表示不过期"
+        submit_create: "发布商品"
+        submit_save: "保存修改"
+        error: "出了点问题，请检查填写内容后重试。"
+
+      listing:
+        seller: "卖家："
+        edit_button: "编辑"
+        publish_button: "上架"
+        archive_button: "下架"
+        buy_button: "购买"
+        message_seller_button: "联系卖家"
+        message_seller_subject: "关于你的商品：%{listing_title}"
+        back_to_marketplace: "返回交易市场"
+        description_heading: "商品描述"
+        details_heading: "商品详情"
+        boolean_yes: "是"
+        boolean_no: "否"
+        status:
+          draft: "草稿"
+          active: "在售"
+          reserved: "已锁定"
+          sold: "已售出"
+          archived: "已下架"
+        stock:
+          unlimited: "不限量"
+          remaining: "剩 %{count} 件"
+          out_of_stock: "已售罄"
+          sold_count: "已售 %{count} 件"
+        expires:
+          label: "%{date} 到期"
+          expired: "已过期"
+
+      transactions:
+        title: "我的交易"
+        tabs:
+          buyer: "我买到的"
+          seller: "我卖出的"
+        filters:
+          all: "全部"
+        empty: "没有交易记录。"
+
+      transaction:
+        seller_heading: "交易"
+        pending_heading: "进行中"
+        history_heading: "历史记录"
+        buyer: "买家：%{username}"
+        no_pending: "没有进行中的交易。"
+        load_more: "加载更多"
+        confirm_button: "确认"
+        cancel_button: "取消"
+        error: "这笔交易出了点问题，请重试。"
+        status:
+          pending: "等待确认"
+          completed: "已完成"
+          cancelled: "已取消"

@@ -1,8 +1,8 @@
-import MarketplaceOfferCenter from "../../components/marketplace-offer-center";
+import MarketplaceOfferCenter from "../../components/marketplace-offer-center.gjs";
 
 export default <template>
   <MarketplaceOfferCenter
-    @initialRole={{@controller.model.initialRole}}
     @initialResult={{@controller.model.initialResult}}
+    @initialRole={{@controller.model.initialRole}}
   />
 </template>

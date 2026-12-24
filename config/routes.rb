@@ -29,6 +29,7 @@ Marketplace::Engine.routes.draw do
   get "listings/mine" => "listings#mine"
   get "listings/:id" => "listings#show", :constraints => { id: /\d+/ }
   put "listings/:id" => "listings#update", :constraints => { id: /\d+/ }
+  delete "listings/:id" => "listings#destroy", :constraints => { id: /\d+/ }
   put "listings/:id/status" => "listings#update_status", :constraints => { id: /\d+/ }
   get "listings/:id/transactions" => "listings#transactions", :constraints => { id: /\d+/ }
   get "listings/:listing_id/offers" => "offers#listing", :constraints => { listing_id: /\d+/ }

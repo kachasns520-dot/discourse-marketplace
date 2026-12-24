@@ -232,15 +232,15 @@ describe "GET /marketplace/transactions/mine" do
 
     it "never substitutes the listing's current price/title once a snapshot exists" do
       listing =
-        build_listing(title: "Ürün A", price_cents: 10_000, currency: "USD", status: :reserved)
+        build_listing(title: "测试商品 A", price_cents: 10_000, currency: "USD", status: :reserved)
       build_transaction(buyer: buyer, listing: listing)
-      listing.update!(title: "Ürün B", price_cents: 15_000)
+      listing.update!(title: "测试商品 B", price_cents: 15_000)
       sign_in(buyer)
 
       get_mine(role: "buyer")
 
       json = response.parsed_body["transactions"].first
-      expect(json["listing_title_snapshot"]).to eq("Ürün A")
+      expect(json["listing_title_snapshot"]).to eq("测试商品 A")
       expect(json["price_cents_snapshot"]).to eq(10_000)
       expect(json["currency_snapshot"]).to eq("USD")
     end
@@ -251,7 +251,7 @@ describe "GET /marketplace/transactions/mine" do
       listing =
         build_listing(
           inventory_mode: Marketplace::Listing.inventory_modes[:unlimited],
-          title: "Ürün A",
+          title: "测试商品 A",
           price_cents: 10_000,
           currency: "USD",
         )
@@ -266,7 +266,7 @@ describe "GET /marketplace/transactions/mine" do
           completed_at: now,
         )
 
-      listing.update!(title: "Ürün B", price_cents: 15_000)
+      listing.update!(title: "测试商品 B", price_cents: 15_000)
 
       second = build_transaction(buyer: buyer, listing: listing, status: :pending)
 
@@ -274,9 +274,9 @@ describe "GET /marketplace/transactions/mine" do
       get_mine(role: "buyer")
 
       by_id = response.parsed_body["transactions"].index_by { |t| t["id"] }
-      expect(by_id[first.id]["listing_title_snapshot"]).to eq("Ürün A")
+      expect(by_id[first.id]["listing_title_snapshot"]).to eq("测试商品 A")
       expect(by_id[first.id]["price_cents_snapshot"]).to eq(10_000)
-      expect(by_id[second.id]["listing_title_snapshot"]).to eq("Ürün B")
+      expect(by_id[second.id]["listing_title_snapshot"]).to eq("测试商品 B")
       expect(by_id[second.id]["price_cents_snapshot"]).to eq(15_000)
     end
   end

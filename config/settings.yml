@@ -9,7 +9,7 @@ marketplace:
     max: 4
   marketplace_allowed_currencies:
     client: true
-    default: "TRY|EUR|USD|GBP"
+    default: "CNY|USD"
     type: list
     list_type: compact
   marketplace_offer_expiry_hours:

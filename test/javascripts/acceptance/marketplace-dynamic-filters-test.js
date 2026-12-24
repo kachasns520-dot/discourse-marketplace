@@ -122,7 +122,7 @@ acceptance("Marketplace | dynamic filters", function (needs) {
 
     const request = listingRequests.at(-1);
     assert.strictEqual(request.category_id, "3");
-    assert.notOk(request["field_filters[platform]"]);
-    assert.notOk(request["field_filters[score][min]"]);
+    assert.strictEqual(request["field_filters[platform]"], undefined);
+    assert.strictEqual(request["field_filters[score][min]"], undefined);
   });
 });

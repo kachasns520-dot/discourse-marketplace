@@ -1,15 +1,15 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { concat, fn } from "@ember/helper";
-import { action } from "@ember/object";
 import { on } from "@ember/modifier";
+import { action } from "@ember/object";
 import { LinkTo } from "@ember/routing";
 import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
-import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
-import MarketplaceNav from "./marketplace-nav";
+import { formatDateTime, formatPrice } from "../lib/marketplace-format.js";
+import MarketplaceNav from "./marketplace-nav.gjs";
 
 const ROLES = ["buyer", "seller"];
 const STATUSES = [
@@ -20,14 +20,6 @@ const STATUSES = [
   "withdrawn",
   "expired",
 ];
-
-function formatPrice(cents, currency) {
-  return `${(cents / 100).toFixed(2)} ${currency}`;
-}
-
-function formatDate(iso) {
-  return iso ? new Date(iso).toLocaleString() : "";
-}
 
 function amountToCents(value) {
   const normalized = value.trim().replace(",", ".");
@@ -42,16 +34,24 @@ function amountToCents(value) {
 export default class MarketplaceOfferCenter extends Component {
   @service currentUser;
 
-  @tracked role = this.args.initialRole || "buyer";
+  @tracked role;
   @tracked status = "all";
-  @tracked offers = this.args.initialResult.offers;
-  @tracked hasMore = this.args.initialResult.pagination.has_more;
-  @tracked page = this.args.initialResult.pagination.page;
+  @tracked offers;
+  @tracked hasMore;
+  @tracked page;
   @tracked loading = false;
   @tracked busyOfferId = null;
   @tracked errorMessage = null;
   @tracked counterOfferId = null;
   @tracked counterAmount = "";
+
+  constructor(owner, args) {
+    super(owner, args);
+    this.role = args.initialRole || "buyer";
+    this.offers = args.initialResult.offers;
+    this.hasMore = args.initialResult.pagination.has_more;
+    this.page = args.initialResult.pagination.page;
+  }
 
   get roleTabs() {
     return ROLES.map((value) => ({
@@ -85,7 +85,7 @@ export default class MarketplaceOfferCenter extends Component {
         title: offer.listing_title,
         amount: formatPrice(offer.amount_cents, offer.currency),
         askingPrice: formatPrice(offer.asking_price_cents, offer.currency),
-        expiresAt: formatDate(offer.expires_at),
+        expiresAt: formatDateTime(offer.expires_at),
         status: offer.status,
         counterpartyUsername: counterparty?.username,
         canRespond: pending && !isProposer,
@@ -124,7 +124,7 @@ export default class MarketplaceOfferCenter extends Component {
     );
   }
 
-  async runAction(offerId, fn) {
+  async runAction(offerId, callback) {
     if (this.busyOfferId) {
       return;
     }
@@ -132,7 +132,7 @@ export default class MarketplaceOfferCenter extends Component {
     this.busyOfferId = offerId;
     this.errorMessage = null;
     try {
-      await fn();
+      await callback();
     } catch (error) {
       const type = error.jqXHR?.responseJSON?.error_type;
       this.errorMessage = type
@@ -249,10 +249,10 @@ export default class MarketplaceOfferCenter extends Component {
               "marketplace-offer-center__tab"
               (if tab.active " marketplace-offer-center__tab--active" "")
             }}
-            @translatedLabel={{tab.label}}
             @action={{fn this.selectTab tab.value}}
-            @disabled={{this.loading}}
             @ariaPressed={{tab.active}}
+            @disabled={{this.loading}}
+            @translatedLabel={{tab.label}}
           />
         {{/each}}
       </div>
@@ -280,7 +280,7 @@ export default class MarketplaceOfferCenter extends Component {
           {{#each this.offerViewModels as |item|}}
             <article class="marketplace-offer-card" data-offer-id={{item.id}}>
               <div class="marketplace-offer-card__main">
-                <LinkTo @route="marketplace.listing" @model={{item.listingId}}>
+                <LinkTo @model={{item.listingId}} @route="marketplace.listing">
                   <h2>{{item.title}}</h2>
                 </LinkTo>
                 <p>{{i18n
@@ -307,28 +307,28 @@ export default class MarketplaceOfferCenter extends Component {
                 <div class="marketplace-offer-card__actions">
                   <DButton
                     class="btn-primary"
-                    @label="marketplace.offer.accept"
                     @action={{fn this.accept item}}
                     @disabled={{eq this.busyOfferId item.id}}
                     @isLoading={{eq this.busyOfferId item.id}}
+                    @label="marketplace.offer.accept"
                   />
                   <DButton
-                    @label="marketplace.offer.reject"
                     @action={{fn this.reject item}}
                     @disabled={{eq this.busyOfferId item.id}}
+                    @label="marketplace.offer.reject"
                   />
                   <DButton
-                    @label="marketplace.offer.counter"
                     @action={{fn this.beginCounter item}}
                     @disabled={{eq this.busyOfferId item.id}}
+                    @label="marketplace.offer.counter"
                   />
                 </div>
               {{else if item.canWithdraw}}
                 <DButton
-                  @label="marketplace.offer.withdraw"
                   @action={{fn this.withdraw item}}
                   @disabled={{eq this.busyOfferId item.id}}
                   @isLoading={{eq this.busyOfferId item.id}}
+                  @label="marketplace.offer.withdraw"
                 />
               {{/if}}
 
@@ -337,8 +337,8 @@ export default class MarketplaceOfferCenter extends Component {
                   <label>
                     {{i18n "marketplace.offer.amount_label"}}
                     <input
-                      type="text"
                       inputmode="decimal"
+                      type="text"
                       value={{this.counterAmount}}
                       {{on "input" this.setCounterAmount}}
                     />
@@ -346,15 +346,15 @@ export default class MarketplaceOfferCenter extends Component {
                   <span>{{item.offer.currency}}</span>
                   <DButton
                     class="btn-primary"
-                    @label="marketplace.offer.send_counter"
                     @action={{fn this.counter item}}
                     @disabled={{eq this.busyOfferId item.id}}
                     @isLoading={{eq this.busyOfferId item.id}}
+                    @label="marketplace.offer.send_counter"
                   />
                   <DButton
-                    @label="marketplace.offer.cancel"
                     @action={{this.cancelCounter}}
                     @disabled={{eq this.busyOfferId item.id}}
+                    @label="marketplace.offer.cancel"
                   />
                 </div>
               {{/if}}
@@ -373,10 +373,10 @@ export default class MarketplaceOfferCenter extends Component {
         <div class="marketplace-page__load-more">
           <DButton
             class="marketplace-offer-center__load-more"
-            @label="marketplace.offers.load_more"
             @action={{this.loadMore}}
             @disabled={{this.loading}}
             @isLoading={{this.loading}}
+            @label="marketplace.offers.load_more"
           />
         </div>
       {{/if}}

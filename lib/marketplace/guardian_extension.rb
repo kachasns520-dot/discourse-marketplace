@@ -40,6 +40,16 @@ module Marketplace
       listing.seller_id == current_user.id
     end
 
+    def can_destroy_marketplace_listing?(listing)
+      return false if listing.blank?
+      return true if is_staff?
+      return false if !authenticated?
+      return false if is_silenced?
+      return false if current_user.suspended?
+
+      listing.seller_id == current_user.id
+    end
+
     def can_create_marketplace_transaction?(listing)
       return false if listing.blank?
       return false if !authenticated?

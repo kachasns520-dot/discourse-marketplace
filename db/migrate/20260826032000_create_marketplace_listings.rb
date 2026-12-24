@@ -36,4 +36,11 @@ class CreateMarketplaceListings < ActiveRecord::Migration[8.0]
                     column: :category_id,
                     on_delete: :restrict
   end
+
+  # The forward path uses raw ADD CONSTRAINT statements, which Rails cannot
+  # invert. Dropping the table is the exact inverse of creating it (dependent
+  # tables are removed by their own migrations first).
+  def down
+    drop_table :marketplace_listings
+  end
 end

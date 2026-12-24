@@ -2,8 +2,12 @@
 
 module Marketplace
   class ListingsController < ::ApplicationController
+    include Marketplace::RateLimited
+
     requires_plugin Marketplace::PLUGIN_NAME
-    requires_login only: %i[create update update_status transactions mine]
+    requires_login only: %i[create update update_status transactions mine destroy]
+
+    before_action :rate_limit_listing_creation, only: :create
 
     TRANSACTIONS_DEFAULT_PER_PAGE = 20
     TRANSACTIONS_MAX_PER_PAGE = 50
@@ -37,6 +41,7 @@ module Marketplace
         Marketplace::Listing
           .includes(:seller, :category)
           .where(seller_id: current_user.id)
+          .where(deleted_at: nil)
           .order(created_at: :desc, id: :desc)
 
       records = scope.limit(per_page + 1).offset((page - 1) * per_page).to_a
@@ -87,7 +92,7 @@ module Marketplace
       respond_to do |format|
         format.html { render "default/empty" }
         format.json do
-          listing = Marketplace::Listing.find_by(id: params[:id])
+          listing = Marketplace::Listing.not_deleted.find_by(id: params[:id])
           raise Discourse::NotFound if listing.blank?
           raise Discourse::NotFound if !guardian.can_see_marketplace_listing?(listing)
 
@@ -213,7 +218,28 @@ module Marketplace
       end
     end
 
+    def destroy
+      Marketplace::Listings::Destroy.call(
+        service_params.deep_merge(params: { listing_id: params[:id] }),
+      ) do |result|
+        on_success { render(json: success_json) }
+        on_model_not_found(:listing) { raise Discourse::NotFound }
+        on_failed_policy(:can_destroy_marketplace_listing) { raise Discourse::NotFound }
+        on_failed_policy(:no_pending_transactions) do
+          render(
+            json: failed_json.merge(error_type: "pending_transactions"),
+            status: :unprocessable_entity,
+          )
+        end
+        on_failure { render(json: failed_json, status: :unprocessable_entity) }
+      end
+    end
+
     private
+
+    def rate_limit_listing_creation
+      enforce_marketplace_rate_limit("listing_create", [[10, 1.hour], [30, 1.day]])
+    end
 
     def mark_favorites!(listings)
       return if listings.blank?

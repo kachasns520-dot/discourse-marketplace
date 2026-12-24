@@ -2,8 +2,12 @@
 
 module Marketplace
   class TransactionsController < ::ApplicationController
+    include Marketplace::RateLimited
+
     requires_plugin Marketplace::PLUGIN_NAME
     requires_login only: %i[show create confirm cancel mine]
+
+    before_action :rate_limit_transaction_creation, only: :create
 
     MINE_DEFAULT_PER_PAGE = 20
     MINE_MAX_PER_PAGE = 50
@@ -132,6 +136,10 @@ module Marketplace
     end
 
     private
+
+    def rate_limit_transaction_creation
+      enforce_marketplace_rate_limit("transaction_create", [[30, 1.hour]])
+    end
 
     # Strict, matching Marketplace::ListingQuery/ListingsController: only
     # digit strings are accepted, so "abc", "1.5", "-1", and "" all raise

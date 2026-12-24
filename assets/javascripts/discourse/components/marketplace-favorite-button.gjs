@@ -9,9 +9,14 @@ import { i18n } from "discourse-i18n";
 export default class MarketplaceFavoriteButton extends Component {
   @service currentUser;
 
-  @tracked favorited = !!this.args.listing.favorited;
+  @tracked favorited;
   @tracked busy = false;
   @tracked errorMessage = null;
+
+  constructor(owner, args) {
+    super(owner, args);
+    this.favorited = !!args.listing.favorited;
+  }
 
   get label() {
     return i18n(
@@ -37,7 +42,7 @@ export default class MarketplaceFavoriteButton extends Component {
       this.favorited = !!result.favorited;
       this.args.listing.favorited = this.favorited;
       this.args.onChange?.(this.args.listing.id, this.favorited);
-    } catch (_error) {
+    } catch {
       this.errorMessage = i18n("marketplace.favorites.error");
     } finally {
       this.busy = false;
@@ -49,12 +54,12 @@ export default class MarketplaceFavoriteButton extends Component {
       <div class="marketplace-favorite-control">
         <DButton
           class="btn-default marketplace-favorite-control__button"
-          @translatedLabel={{this.label}}
-          @icon="heart"
           @action={{this.toggle}}
-          @disabled={{this.busy}}
-          @isLoading={{this.busy}}
           @ariaPressed={{this.favorited}}
+          @disabled={{this.busy}}
+          @icon="heart"
+          @isLoading={{this.busy}}
+          @translatedLabel={{this.label}}
         />
         {{#if this.errorMessage}}
           <div class="marketplace-favorite-control__error" role="alert">

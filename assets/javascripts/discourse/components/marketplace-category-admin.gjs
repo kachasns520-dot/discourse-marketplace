@@ -1,11 +1,10 @@
-import { concat, fn } from "@ember/helper";
-import { action } from "@ember/object";
-import { on } from "@ember/modifier";
-import { service } from "@ember/service";
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
+import { concat, fn } from "@ember/helper";
+import { on } from "@ember/modifier";
+import { action } from "@ember/object";
+import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
-import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DPageSubheader from "discourse/ui-kit/d-page-subheader";
 import { i18n } from "discourse-i18n";
@@ -51,7 +50,6 @@ function textToChoices(text) {
 export default class MarketplaceCategoryAdmin extends Component {
   @service dialog;
 
-  fieldTypes = FIELD_TYPES;
   @tracked categories = this.args.initialCategories.map((category) =>
     this.prepareCategory(category)
   );
@@ -65,6 +63,7 @@ export default class MarketplaceCategoryAdmin extends Component {
   @tracked creatingFieldFor = null;
   @tracked creating = false;
   @tracked errorMessage = null;
+  fieldTypes = FIELD_TYPES;
 
   prepareCategory(category) {
     return {
@@ -319,8 +318,8 @@ export default class MarketplaceCategoryAdmin extends Component {
   <template>
     <div class="marketplace-category-admin admin-detail">
       <DPageSubheader
-        @titleLabel={{i18n "marketplace.admin.categories.title"}}
         @descriptionLabel={{i18n "marketplace.admin.categories.description"}}
+        @titleLabel={{i18n "marketplace.admin.categories.title"}}
       />
 
       {{#if this.errorMessage}}
@@ -332,37 +331,37 @@ export default class MarketplaceCategoryAdmin extends Component {
         <div class="control-group">
           <label>{{i18n "marketplace.admin.categories.name"}}<input
               class="marketplace-category-admin__new-name"
-              type="text"
               maxlength="100"
+              type="text"
               value={{this.newName}}
               {{on "input" (fn this.updateNew "newName")}}
             /></label>
           <label>{{i18n "marketplace.admin.categories.slug"}}<input
               class="marketplace-category-admin__new-slug"
-              type="text"
               maxlength="100"
+              type="text"
               value={{this.newSlug}}
               {{on "input" (fn this.updateNew "newSlug")}}
             /></label>
           <label>{{i18n "marketplace.admin.categories.position"}}<input
               class="marketplace-category-admin__new-position"
-              type="number"
               min="0"
+              type="number"
               value={{this.newPosition}}
               {{on "input" (fn this.updateNew "newPosition")}}
             /></label>
           <label class="marketplace-category-admin__enabled"><input
+              checked={{this.newEnabled}}
               class="marketplace-category-admin__new-enabled"
               type="checkbox"
-              checked={{this.newEnabled}}
               {{on "change" (fn this.updateNew "newEnabled")}}
             />{{i18n "marketplace.admin.categories.enabled"}}</label>
           <DButton
             class="btn-primary"
-            @label="marketplace.admin.categories.create"
-            @icon="plus"
             @action={{this.createCategory}}
             @disabled={{this.creating}}
+            @icon="plus"
+            @label="marketplace.admin.categories.create"
           />
         </div>
       </section>
@@ -375,44 +374,44 @@ export default class MarketplaceCategoryAdmin extends Component {
           <div class="marketplace-category-admin__category-row">
             <label>{{i18n "marketplace.admin.categories.name"}}<input
                 class="marketplace-category-admin__name"
-                type="text"
                 maxlength="100"
+                type="text"
                 value={{category.name}}
                 {{on "input" (fn this.updateCategory category.id "name")}}
               /></label>
             <label>{{i18n "marketplace.admin.categories.slug"}}<input
                 class="marketplace-category-admin__slug"
-                type="text"
                 maxlength="100"
+                type="text"
                 value={{category.slug}}
                 {{on "input" (fn this.updateCategory category.id "slug")}}
               /></label>
             <label>{{i18n "marketplace.admin.categories.position"}}<input
                 class="marketplace-category-admin__position"
-                type="number"
                 min="0"
+                type="number"
                 value={{category.position}}
                 {{on "input" (fn this.updateCategory category.id "position")}}
               /></label>
             <label class="marketplace-category-admin__enabled"><input
+                checked={{category.enabled}}
                 class="marketplace-category-admin__row-enabled"
                 type="checkbox"
-                checked={{category.enabled}}
                 {{on "change" (fn this.updateCategory category.id "enabled")}}
               />{{i18n "marketplace.admin.categories.enabled"}}</label>
             <DButton
               class="btn-primary btn-small"
-              @label="marketplace.admin.categories.save"
-              @icon="check"
               @action={{fn this.saveCategory category}}
               @disabled={{this.savingId}}
+              @icon="check"
+              @label="marketplace.admin.categories.save"
             />
             <DButton
               class="btn-danger btn-small marketplace-category-admin__delete-category"
-              @label="marketplace.admin.categories.delete"
-              @icon="trash-can"
               @action={{fn this.deleteCategory category}}
               @disabled={{this.deletingId}}
+              @icon="trash-can"
+              @label="marketplace.admin.categories.delete"
             />
           </div>
 
@@ -424,16 +423,16 @@ export default class MarketplaceCategoryAdmin extends Component {
                 data-field-id={{field.id}}
               >
                 <label>{{i18n "marketplace.admin.categories.fields.key"}}<input
+                    readonly
                     type="text"
                     value={{field.key}}
-                    readonly
                   /></label>
                 <label>{{i18n
                     "marketplace.admin.categories.fields.label"
                   }}<input
-                    type="text"
-                    maxlength="100"
                     class="marketplace-category-admin__field-label"
+                    maxlength="100"
+                    type="text"
                     value={{field.label}}
                     {{on
                       "input"
@@ -449,17 +448,17 @@ export default class MarketplaceCategoryAdmin extends Component {
                       (fn this.updateField category.id field.id "type")
                     }}
                   >{{#each this.fieldTypes as |type|}}<option
-                        value={{type}}
                         selected={{eq type field.type}}
+                        value={{type}}
                       >{{i18n
                           (concat
                             "marketplace.admin.categories.fields.types." type
                           )
                         }}</option>{{/each}}</select></label>
                 <label>{{i18n "marketplace.admin.categories.position"}}<input
-                    type="number"
-                    min="0"
                     class="marketplace-category-admin__field-position"
+                    min="0"
+                    type="number"
                     value={{field.position}}
                     {{on
                       "input"
@@ -467,9 +466,9 @@ export default class MarketplaceCategoryAdmin extends Component {
                     }}
                   /></label>
                 <label class="marketplace-category-admin__check"><input
-                    type="checkbox"
-                    class="marketplace-category-admin__field-required"
                     checked={{field.required}}
+                    class="marketplace-category-admin__field-required"
+                    type="checkbox"
                     {{on
                       "change"
                       (fn this.updateField category.id field.id "required")
@@ -478,9 +477,9 @@ export default class MarketplaceCategoryAdmin extends Component {
                     "marketplace.admin.categories.fields.required"
                   }}</label>
                 <label class="marketplace-category-admin__check"><input
-                    type="checkbox"
-                    class="marketplace-category-admin__field-enabled"
                     checked={{field.enabled}}
+                    class="marketplace-category-admin__field-enabled"
+                    type="checkbox"
                     {{on
                       "change"
                       (fn this.updateField category.id field.id "enabled")
@@ -489,8 +488,8 @@ export default class MarketplaceCategoryAdmin extends Component {
                 <label>{{i18n
                     "marketplace.admin.categories.fields.placeholder"
                   }}<input
-                    type="text"
                     maxlength="150"
+                    type="text"
                     value={{field.placeholder}}
                     {{on
                       "input"
@@ -500,8 +499,8 @@ export default class MarketplaceCategoryAdmin extends Component {
                 <label>{{i18n
                     "marketplace.admin.categories.fields.help_text"
                   }}<input
-                    type="text"
                     maxlength="500"
+                    type="text"
                     value={{field.help_text}}
                     {{on
                       "input"
@@ -523,10 +522,10 @@ export default class MarketplaceCategoryAdmin extends Component {
                 {{/if}}
                 <DButton
                   class="btn-primary btn-small marketplace-category-admin__save-field"
-                  @label="marketplace.admin.categories.fields.save"
-                  @icon="check"
                   @action={{fn this.saveField category field}}
                   @disabled={{this.savingFieldId}}
+                  @icon="check"
+                  @label="marketplace.admin.categories.fields.save"
                 />
               </div>
             {{else}}
@@ -540,16 +539,16 @@ export default class MarketplaceCategoryAdmin extends Component {
             >
               <h5>{{i18n "marketplace.admin.categories.fields.add"}}</h5>
               <label>{{i18n "marketplace.admin.categories.fields.key"}}<input
-                  type="text"
-                  maxlength="50"
                   class="marketplace-category-admin__new-field-key"
+                  maxlength="50"
+                  type="text"
                   value={{category.newField.key}}
                   {{on "input" (fn this.updateNewField category.id "key")}}
                 /></label>
               <label>{{i18n "marketplace.admin.categories.fields.label"}}<input
-                  type="text"
-                  maxlength="100"
                   class="marketplace-category-admin__new-field-label"
+                  maxlength="100"
+                  type="text"
                   value={{category.newField.label}}
                   {{on "input" (fn this.updateNewField category.id "label")}}
                 /></label>
@@ -557,22 +556,22 @@ export default class MarketplaceCategoryAdmin extends Component {
                   class="marketplace-category-admin__new-field-type"
                   {{on "change" (fn this.updateNewField category.id "type")}}
                 >{{#each this.fieldTypes as |type|}}<option
-                      value={{type}}
                       selected={{eq type category.newField.type}}
+                      value={{type}}
                     >{{i18n
                         (concat
                           "marketplace.admin.categories.fields.types." type
                         )
                       }}</option>{{/each}}</select></label>
               <label>{{i18n "marketplace.admin.categories.position"}}<input
-                  type="number"
                   min="0"
+                  type="number"
                   value={{category.newField.position}}
                   {{on "input" (fn this.updateNewField category.id "position")}}
                 /></label>
               <label class="marketplace-category-admin__check"><input
-                  type="checkbox"
                   checked={{category.newField.required}}
+                  type="checkbox"
                   {{on
                     "change"
                     (fn this.updateNewField category.id "required")
@@ -581,15 +580,15 @@ export default class MarketplaceCategoryAdmin extends Component {
                   "marketplace.admin.categories.fields.required"
                 }}</label>
               <label class="marketplace-category-admin__check"><input
-                  type="checkbox"
                   checked={{category.newField.enabled}}
+                  type="checkbox"
                   {{on "change" (fn this.updateNewField category.id "enabled")}}
                 />{{i18n "marketplace.admin.categories.enabled"}}</label>
               <label>{{i18n
                   "marketplace.admin.categories.fields.placeholder"
                 }}<input
-                  type="text"
                   maxlength="150"
+                  type="text"
                   value={{category.newField.placeholder}}
                   {{on
                     "input"
@@ -599,8 +598,8 @@ export default class MarketplaceCategoryAdmin extends Component {
               <label>{{i18n
                   "marketplace.admin.categories.fields.help_text"
                 }}<input
-                  type="text"
                   maxlength="500"
+                  type="text"
                   value={{category.newField.help_text}}
                   {{on
                     "input"
@@ -622,10 +621,10 @@ export default class MarketplaceCategoryAdmin extends Component {
               {{/if}}
               <DButton
                 class="btn-primary btn-small marketplace-category-admin__add-field"
-                @label="marketplace.admin.categories.fields.add"
-                @icon="plus"
                 @action={{fn this.createField category}}
                 @disabled={{this.creatingFieldFor}}
+                @icon="plus"
+                @label="marketplace.admin.categories.fields.add"
               />
             </div>
           </div>

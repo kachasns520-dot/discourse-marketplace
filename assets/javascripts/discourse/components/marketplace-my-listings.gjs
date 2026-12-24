@@ -5,14 +5,21 @@ import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
-import MarketplaceListingCard from "./marketplace-listing-card";
-import MarketplaceNav from "./marketplace-nav";
+import MarketplaceListingCard from "./marketplace-listing-card.gjs";
+import MarketplaceNav from "./marketplace-nav.gjs";
 
 export default class MarketplaceMyListings extends Component {
-  @tracked listings = this.args.initialListingsResult.listings;
-  @tracked hasMore = this.args.initialListingsResult.pagination.has_more;
-  @tracked page = this.args.initialListingsResult.pagination.page;
+  @tracked listings;
+  @tracked hasMore;
+  @tracked page;
   @tracked loading = false;
+
+  constructor(owner, args) {
+    super(owner, args);
+    this.listings = args.initialListingsResult.listings;
+    this.hasMore = args.initialListingsResult.pagination.has_more;
+    this.page = args.initialListingsResult.pagination.page;
+  }
 
   async fetchListings(page) {
     if (this.loading) {
@@ -60,10 +67,10 @@ export default class MarketplaceMyListings extends Component {
           <div class="marketplace-page__load-more">
             <DButton
               class="marketplace-my-listings__load-more"
-              @label="marketplace.mine.load_more"
               @action={{this.loadMore}}
               @disabled={{this.loading}}
               @isLoading={{this.loading}}
+              @label="marketplace.mine.load_more"
             />
           </div>
         {{/if}}

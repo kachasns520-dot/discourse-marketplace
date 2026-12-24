@@ -40,12 +40,19 @@ module Marketplace
     model :category
 
     transaction do
+      step :lock_listing
       model :listing, :assign_listing
       model :listing, :save_listing
       step :save_field_values
     end
 
     private
+
+    # Lock before assigning so two concurrent edits cannot interleave their
+    # stock counters (reserved/sold are re-read under the lock).
+    def lock_listing(listing:)
+      listing.lock!
+    end
 
     def fetch_listing(params:)
       Marketplace::Listing.find_by(id: params.listing_id)

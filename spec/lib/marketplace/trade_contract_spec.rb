@@ -198,9 +198,10 @@ describe Marketplace::TradeContract do
   end
 
   describe "public surface" do
-    it "exposes exactly one public lookup method" do
+    it "exposes only the versioned lookup methods" do
       expect(described_class.singleton_methods(false)).to contain_exactly(
         :completed_transaction_info,
+        :transaction_states,
       )
     end
 
