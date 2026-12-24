@@ -2,7 +2,7 @@
 
 # name: discourse-marketplace
 # about: Native marketplace for listings and buyer/seller transactions
-# version: 0.0.1
+# version: 1.0.0
 # authors: Discourse Marketplace
 # url: https://github.com/dupless54/discourse-marketplace
 

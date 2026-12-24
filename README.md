@@ -22,6 +22,30 @@ The plugin keeps listing and transaction authority on the server and exposes a s
 - Category-driven dynamic browse filters generated from enabled structured field definitions.
 - Responsive native Discourse navigation with a Marketplace sidebar entry and shared internal navigation.
 - English and Turkish localization.
+- Chinese (zh_CN) localization.
+
+## Requirements
+
+- Discourse 2026.11 or newer.
+- Release `v1.0.0`. Install the tag, never `main`.
+- Optional companion plugin: [`discourse-trade-reputation`](https://github.com/dupless54/discourse-trade-reputation) v1.0.0 (requires this plugin).
+
+## Installation
+
+Add to `containers/app.yml` (pin the tag, do not track `main`):
+
+```yaml
+hooks:
+  after_code:
+    - exec:
+        cd: $home/plugins
+        cmd:
+          - git clone --depth 1 --branch v1.0.0 https://github.com/dupless54/discourse-marketplace.git
+```
+
+Then `./launcher rebuild app`, and enable `marketplace_enabled` in **Admin → Plugins → Marketplace**.
+
+Upgrades follow the same rule: change the tag in `app.yml` and rebuild. Never deploy an unpinned branch.
 
 ## Inventory and Listing Lifetime
 

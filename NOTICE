@@ -1,0 +1,17 @@
+# Notices
+
+This project is a fork of:
+
+    https://github.com/dupless54/discourse-marketplace
+
+The upstream repository does not ship a LICENSE file. This fork keeps the
+original author attribution (`dupless54`) and adds the MIT license found in
+`LICENSE` for the code as distributed here.
+
+Changes since the fork point are listed in `CHANGELOG.md`. The fork adds:
+
+- Chinese (zh_CN) localization.
+- Release engineering: semantic version `1.0.0`, tags, changelog, install docs.
+- Rate limiting on listing creation, offers, purchases, and feedback.
+- Soft-delete handling and rollback-safe migrations.
+- A boot-time dependency guard for `discourse-trade-reputation`.
