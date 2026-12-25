@@ -85,7 +85,9 @@ describe Marketplace::Transactions do
         params: {
           listing_id: listing.id,
         },
-      )[:transaction]
+      )[
+        :transaction
+      ]
 
     results =
       run_together(thread_count) do |index|
