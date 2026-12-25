@@ -7,12 +7,7 @@ module Marketplace
     params do
       attribute :listing_id, :integer
 
-      validates :listing_id,
-                presence: true,
-                numericality: {
-                  only_integer: true,
-                  greater_than: 0,
-                }
+      validates :listing_id, presence: true, numericality: { only_integer: true, greater_than: 0 }
     end
 
     model :listing

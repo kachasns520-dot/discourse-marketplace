@@ -52,14 +52,13 @@ module Marketplace
       rows = Marketplace::Transaction.where(id: ids).pluck(:id, :status)
 
       rows.each_with_object({}) do |(id, status), states|
-        states[id] =
-          if status == Marketplace::Transaction.statuses[:completed]
-            :completed
-          elsif status == Marketplace::Transaction.statuses[:cancelled]
-            :cancelled
-          else
-            :pending
-          end
+        states[id] = if status == Marketplace::Transaction.statuses[:completed]
+          :completed
+        elsif status == Marketplace::Transaction.statuses[:cancelled]
+          :cancelled
+        else
+          :pending
+        end
       end
     end
 

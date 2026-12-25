@@ -89,7 +89,11 @@ module("Integration | Component | MarketplaceListingDetail", function (hooks) {
     );
 
     assert.notStrictEqual(hero, null, "the hero image link is rendered");
-    assert.notStrictEqual(description, null, "the description section is rendered");
+    assert.notStrictEqual(
+      description,
+      null,
+      "the description section is rendered"
+    );
     assert.strictEqual(
       hero.compareDocumentPosition(description),
       Node.DOCUMENT_POSITION_FOLLOWING,

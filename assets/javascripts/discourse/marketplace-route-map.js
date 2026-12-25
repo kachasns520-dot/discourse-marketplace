@@ -1,5 +1,5 @@
 export default function () {
-  this.route("marketplace",  function () {
+  this.route("marketplace", function () {
     this.route("new");
     this.route("mine");
     this.route("favorites");

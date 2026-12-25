@@ -16,12 +16,7 @@ module Marketplace
     # windows (hour + day) do not share a counter.
     def enforce_marketplace_rate_limit(type, checks)
       checks.each do |max, period|
-        RateLimiter.new(
-          current_user,
-          "marketplace_#{type}_#{period.to_i}",
-          max,
-          period,
-        ).performed!
+        RateLimiter.new(current_user, "marketplace_#{type}_#{period.to_i}", max, period).performed!
       end
     rescue RateLimiter::LimitExceeded => e
       response.headers["Retry-After"] = e.available_in.to_s
