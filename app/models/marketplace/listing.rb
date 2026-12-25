@@ -333,6 +333,7 @@ end
 #  closed_at      :datetime
 #  cooked         :text             not null
 #  currency       :string(3)        not null
+#  deleted_at     :datetime
 #  expires_at     :datetime
 #  inventory_mode :integer          default("single"), not null
 #  price_cents    :bigint           not null
@@ -351,6 +352,7 @@ end
 # Indexes
 #
 #  idx_marketplace_listings_browse_status_published  (status,published_at,id)
+#  idx_marketplace_listings_deleted                  (deleted_at,status)
 #  idx_on_seller_id_status_created_at_410eb7684b     (seller_id,status,created_at)
 #  idx_on_status_category_id_created_at_8352d3dd6b   (status,category_id,created_at)
 #

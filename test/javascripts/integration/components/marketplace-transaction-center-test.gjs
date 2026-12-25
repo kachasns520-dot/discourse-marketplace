@@ -2,6 +2,7 @@ import { render } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import MarketplaceTransactionCenter from "discourse/plugins/discourse-marketplace/discourse/components/marketplace-transaction-center";
+import { formatPrice } from "discourse/plugins/discourse-marketplace/discourse/lib/marketplace-format";
 
 module(
   "Integration | Component | MarketplaceTransactionCenter",
