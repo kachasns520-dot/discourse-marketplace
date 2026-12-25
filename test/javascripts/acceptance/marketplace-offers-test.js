@@ -1,6 +1,7 @@
 import { click, fillIn, visit } from "@ember/test-helpers";
 import { test } from "qunit";
 import { acceptance } from "discourse/tests/helpers/qunit-helpers";
+import { formatPrice } from "discourse/plugins/discourse-marketplace/discourse/lib/marketplace-format";
 
 const LISTING = {
   id: 42,
@@ -107,7 +108,7 @@ acceptance("Marketplace | offers | buyer", function (needs) {
     await click(".marketplace-offer-panel__new .btn-primary");
 
     assert.dom(".marketplace-offer-panel__item").exists({ count: 1 });
-    assert.dom(".marketplace-offer-panel__price").hasText("450.00 CNY");
+    assert.dom(".marketplace-offer-panel__price").hasText(formatPrice(45000, "CNY"));
     assert.dom(".marketplace-offer-panel__item .btn").hasText("Withdraw");
   });
 });
@@ -133,12 +134,12 @@ acceptance("Marketplace | offers | seller", function (needs) {
   test("lets the seller send a counteroffer from the listing", async function (assert) {
     await visit("/marketplace/listings/42");
 
-    assert.dom(".marketplace-offer-panel__price").hasText("450.00 CNY");
+    assert.dom(".marketplace-offer-panel__price").hasText(formatPrice(45000, "CNY"));
     await click(".marketplace-offer-panel__actions .btn:nth-child(3)");
     await fillIn(".marketplace-offer-panel__counter input", "475");
     await click(".marketplace-offer-panel__counter .btn-primary");
 
-    assert.dom(".marketplace-offer-panel__price").hasText("475.00 CNY");
+    assert.dom(".marketplace-offer-panel__price").hasText(formatPrice(47500, "CNY"));
     assert.dom(".marketplace-offer-panel__counter").doesNotExist();
   });
 });

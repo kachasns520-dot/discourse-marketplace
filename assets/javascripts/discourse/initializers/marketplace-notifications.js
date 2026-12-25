@@ -18,10 +18,7 @@ export default apiInitializer((api) => {
         if (this.isMarketplace) {
           return "tag";
         }
-
-        // Other plugins' custom notifications keep their own icon; never
-        // invent a name from their message key.
-        return super.icon ?? "bell";
+        return `notification.${this.notification.data.message}`;
       }
 
       get linkTitle() {

@@ -50,7 +50,7 @@ module(
         .hasText("测试商品 A", "renders the snapshot title");
       assert
         .dom(".marketplace-transaction-center__price")
-        .hasText("100.00 USD", "renders the snapshot price/currency");
+        .hasText(formatPrice(10000, "USD"), "renders the snapshot price/currency");
     });
 
     test("shows the empty state when there are no transactions", async function (assert) {

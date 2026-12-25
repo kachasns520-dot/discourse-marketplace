@@ -6,7 +6,7 @@
 #
 # Needs a test DB pool larger than the thread count; the dev database.yml test
 # pool is raised to 15 for this suite (CI sets its own).
-describe "Marketplace concurrent purchase" do
+describe Marketplace::Transactions do
   fab!(:seller) { Fabricate(:user, trust_level: TrustLevel[1]) }
   fab!(:category, :marketplace_category)
 

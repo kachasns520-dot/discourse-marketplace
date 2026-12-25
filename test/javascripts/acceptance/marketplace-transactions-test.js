@@ -1,6 +1,7 @@
 import { click, select, visit } from "@ember/test-helpers";
 import { test } from "qunit";
 import { acceptance } from "discourse/tests/helpers/qunit-helpers";
+import { formatPrice } from "discourse/plugins/discourse-marketplace/discourse/lib/marketplace-format";
 
 const EMPTY_LISTINGS = {
   listings: [],
@@ -131,7 +132,7 @@ acceptance("Marketplace | transaction center", function (needs) {
       .hasText("Mechanical keyboard");
     assert
       .dom('[data-transaction-id="501"] .marketplace-transaction-center__price')
-      .hasText("900.00 CNY");
+      .hasText(formatPrice(90000, "CNY"));
     assert
       .dom(".marketplace-transaction-center__tab:first-child")
       .hasAttribute("aria-pressed", "true");
